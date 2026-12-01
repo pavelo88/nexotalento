@@ -437,3 +437,38 @@
 **Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
 **Próximos pasos:** Recargar `http://localhost:3001` con `Ctrl + F5` y confirmar el borde luminoso en escritorio y móvil.
 **Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/Hero.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-11-27] - Nexo Talento - Codex
+**Qué se hizo:** Se completó el flujo de creación de perfiles para recibir PDF, DOCX, texto pegado e imágenes JPG, PNG o WEBP; las imágenes ahora se envían al análisis multimodal de Gemini en los endpoints serverless y local. También se separaron los campos de formación y habilidades y se añadió soporte de host para subdominios `nexotalentos.com`.
+**Resultado:** El flujo ya no depende de `TextDetector`, desarrollo y despliegue comparten el mismo comportamiento y el perfil publicado muestra el enlace con formato `slug.nexotalentos.com`. `npm run lint`, `npm run build`, `git diff --check` y pruebas HTTP locales pasaron; el análisis de imagen devuelve un mensaje 503 claro cuando falta la clave de Gemini.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
+**Próximos pasos:** Configurar/verificar la clave de Gemini y el DNS wildcard de `*.nexotalentos.com` en el entorno de despliegue; validar una imagen real y publicar el cambio cuando Pablo lo solicite.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/api/analyze-cv.ts; C:/dev/proyectos/nexotalentos/server.ts; C:/dev/proyectos/nexotalentos/src/pages/CreateProfilePage.tsx; C:/dev/proyectos/nexotalentos/src/features/profiles/profileFileUtils.ts; C:/dev/proyectos/nexotalentos/src/features/profiles/profileHost.ts; C:/dev/proyectos/nexotalentos/src/pages/PublicProfilePage.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-11-27] - Nexo Talento - Codex
+**Qué se hizo:** Se hizo más visible el acceso a perfiles existentes y se reforzó el flujo de lectura de CV: el analizador ahora extrae del PDF nombre, titular, resumen, experiencia, formación, habilidades y contacto aun cuando Gemini no esté disponible. El borrador usa esos datos y prioriza la identidad encontrada en el archivo. También se normalizó la conversión de la fotografía para evitar que aparezca vacía en el PDF generado.
+**Resultado:** La prueba local con un CV real devolvió HTTP 200 con los campos estructurados; `npm run lint`, `npm run build` y `git diff --check` pasan. El build solo conserva el aviso no bloqueante de chunks grandes de Vite. El inicio de sesión vuelve a intentar enviar la verificación cuando la cuenta existe y aún no está verificada.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, pdf-profesional-verificado, registrar-avance.
+**Próximos pasos:** Confirmar desde la cuenta real la entrega del correo de Firebase y, después de estabilizar la ingestión, diseñar las plantillas PDF adicionales.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/api/analyze-cv.ts; C:/dev/proyectos/nexotalentos/server.ts; C:/dev/proyectos/nexotalentos/src/components/profile/AccountSetupCard.tsx; C:/dev/proyectos/nexotalentos/src/features/profiles/cvTextParser.ts; C:/dev/proyectos/nexotalentos/src/pages/CreateProfilePage.tsx; C:/dev/proyectos/nexotalentos/src/utils/profilePdfGenerator.ts; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-11-27] - Nexo Talento - Codex
+**Qué se hizo:** Se optimizó el análisis de CV para usar extracción local primero. El parser ahora recompone titulares partidos por saltos de línea, detecta correctamente el perfil ejecutivo y separa formación, experiencia y habilidades antes de consultar una IA.
+**Resultado:** Un PDF real respondió HTTP 200 con `provider: local`, sin consumir Gemini, y devolvió los campos estructurados del perfil. Gemini queda reservado para imágenes, PDFs escaneados o CV con información insuficiente. `npm run lint`, `npm run build` y `git diff --check` pasan; el build solo mantiene el aviso no bloqueante de chunks grandes.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, pdf-profesional-verificado, registrar-avance.
+**Próximos pasos:** Probar manualmente la carga desde Chrome y añadir OCR local para PDFs escaneados o imágenes.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/api/analyze-cv.ts; C:/dev/proyectos/nexotalentos/server.ts; C:/dev/proyectos/nexotalentos/src/features/profiles/cvTextParser.ts; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-11-27] - Nexo Talento - Codex
+**Qué se hizo:** Se añadió extracción local de imágenes embebidas en PDFs, se conserva esa foto en el borrador y al generar/publicar el perfil, y se corrigió el generador para renderizar la experiencia como descripción en vez de tratarla como un título. La revisión del borrador se separó en un componente y ahora muestra acciones claras para reenviar el correo de verificación o actualizar su estado. El acceso de cuenta también conserva el nombre guardado en Firestore/Auth para evitar usar el alias del correo cuando existe una identidad real.
+**Resultado:** El CV original `CV_Pablo_Garcia_Flores.pdf` respondió HTTP 200 con `provider: local`, nombre completo, titular recompuesto, campos estructurados y `photoDataUrl` PNG. El PDF generado `pablofgarciaf-perfil-profesional (2).pdf` no contiene imágenes embebidas, por lo que no es posible recuperar una foto desde ese archivo. `npm run lint`, `npm run build` y `git diff --check` pasan; el build solo mantiene el aviso no bloqueante de chunks grandes.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, pdf-profesional-verificado, registrar-avance.
+**Próximos pasos:** Confirmar manualmente en la cuenta real la entrega del correo de Firebase; el servidor local queda disponible en `http://localhost:3011/crear-perfil`. No se hizo push.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/api/analyze-cv.ts; C:/dev/proyectos/nexotalentos/server.ts; C:/dev/proyectos/nexotalentos/src/components/profile/AccountSetupCard.tsx; C:/dev/proyectos/nexotalentos/src/components/profile/ProfileDraftReview.tsx; C:/dev/proyectos/nexotalentos/src/features/profiles/cvExtraction.ts; C:/dev/proyectos/nexotalentos/src/features/profiles/cvTextParser.ts; C:/dev/proyectos/nexotalentos/src/pages/CreateProfilePage.tsx; C:/dev/proyectos/nexotalentos/src/utils/profilePdfGenerator.ts; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-12-01] - Nexo Talento - Codex
+**Qué se hizo:** Se reorganizó el bloque de contacto para que las garantías de RGPD queden en una tercera franja debajo de las dos tarjetas principales; se alinearon visualmente las tarjetas y se redujo la repetición de “Sede” usando “Contacto en Madrid” y “Oficina Madrid”.
+**Resultado:** `npm run lint` y `git diff --check` pasan. La vista local quedó verificada en `http://localhost:3001/#contacto` y muestra la tercera franja debajo de ambas tarjetas.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
+**Próximos pasos:** Revisar el cambio en móvil y publicar solo cuando Pablo lo solicite.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/ContactSection.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md

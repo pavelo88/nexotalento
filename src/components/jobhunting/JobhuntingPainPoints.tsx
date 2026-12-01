@@ -34,7 +34,7 @@ export const JobhuntingPainPoints: React.FC<JobhuntingPainPointsProps> = ({ them
 
       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
         {painPoints.map((item, index) => (
-          <Reveal key={item.id} delay={0.08 + index * 0.06} className="h-full">
+          <Reveal key={item.id} delay={0.03 + index * 0.04} className="h-full">
           <div 
             className={`glass-card h-full p-3 sm:p-7 rounded-2xl sm:rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 group cursor-default relative overflow-hidden ${
               theme === 'dark' 

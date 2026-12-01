@@ -163,13 +163,13 @@ Enviado desde el formulario web de Nexo Talento.`;
         </div>
 
         {/* Main 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Left Column: Office info & Direct Consultor WhatsApp (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-6 h-full">
             
             {/* Offices & Direct Consultor Card */}
-            <div className={`border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 ${
+            <div className={`h-full border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 ${
               theme === 'dark' ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200'
             }`}>
               
@@ -178,7 +178,7 @@ Enviado desde el formulario web de Nexo Talento.`;
                   theme === 'dark' ? 'text-white' : 'text-slate-900'
                 }`}>
                   <Building2 className={`w-5 h-5 ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-500'}`} />
-                  Sede en Madrid
+                  Contacto en Madrid
                 </h3>
                 <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
                   theme === 'dark' 
@@ -220,7 +220,7 @@ Enviado desde el formulario web de Nexo Talento.`;
                   className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs rounded-xl transition-all shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 hover:scale-[1.02]"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>WhatsApp: +34 614 143 763</span>
+                  <span>Chatear por WhatsApp</span>
                 </a>
               </div>
 
@@ -233,7 +233,7 @@ Enviado desde el formulario web de Nexo Talento.`;
                 <div className="flex items-center justify-between">
                   <span className={`text-xs font-bold uppercase tracking-wider ${
                     theme === 'dark' ? 'text-white' : 'text-slate-900'
-                  }`}>Sede Madrid</span>
+                    }`}>Oficina Madrid</span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full border ${
                     theme === 'dark' 
                       ? 'text-cyan-400 bg-cyan-950 border-cyan-800' 
@@ -313,8 +313,8 @@ Enviado desde el formulario web de Nexo Talento.`;
           </div>
 
           {/* Right Column: Contact Form (7 cols) */}
-          <div className="lg:col-span-7">
-            <div className={`border rounded-3xl p-6 sm:p-8 shadow-2xl ${
+          <div className="lg:col-span-7 h-full">
+            <div className={`h-full border rounded-3xl p-6 sm:p-8 shadow-2xl ${
               theme === 'dark' ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200'
             }`}>
               
@@ -596,29 +596,27 @@ Enviado desde el formulario web de Nexo Talento.`;
                   </button>
                 </div>
 
-                <p className={`text-[11px] text-center pt-1 ${
-                  theme === 'dark' ? 'text-slate-400' : 'text-slate-500'
-                }`}>
-                  🔒 Tratamos tus datos con máxima confidencialidad bajo la normativa europea RGPD.
-                </p>
-
-                <div className={`pt-3 mt-3 border-t flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-[11px] ${
-                  theme === 'dark' ? 'border-slate-800/80 text-slate-400' : 'border-slate-200 text-slate-500'
-                }`}>
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-600'}`} />
-                    <span>Estricta confidencialidad RGPD (NIF: B-88492019)</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className={`w-3.5 h-3.5 shrink-0 ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-600'}`} />
-                    <span>Compromiso de entrega en 18 días hábiles</span>
-                  </div>
-                </div>
               </form>
 
             </div>
           </div>
 
+        </div>
+
+        {/* Garantías compartidas: quedan debajo de las dos tarjetas para cerrar el bloque visualmente. */}
+        <div className={`mt-6 border rounded-3xl px-6 py-5 sm:px-8 shadow-xl flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-[11px] ${
+          theme === 'dark' ? 'bg-slate-900/90 border-slate-800 text-slate-400' : 'bg-white border-slate-200 text-slate-500'
+        }`}>
+          <p className="text-center">🔒 Tratamos tus datos con máxima confidencialidad bajo la normativa europea RGPD.</p>
+          <span className="hidden sm:block h-4 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+          <div className="flex items-center gap-1.5">
+            <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-600'}`} />
+            <span>Estricta confidencialidad RGPD (NIF: B-88492019)</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Clock className={`w-3.5 h-3.5 shrink-0 ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-600'}`} />
+            <span>Compromiso de entrega en 18 días hábiles</span>
+          </div>
         </div>
 
       </div>

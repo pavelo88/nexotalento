@@ -302,7 +302,7 @@ export const AIAgentsSuite: React.FC<AIAgentsSuiteProps> = ({
       const fallbackMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         role: 'assistant',
-        content: 'En **Nexo Talento** disponemos de consultores sénior para atenderte de forma personalizada. Para perfiles clave o búsquedas inmediatas en España, puedes llamarnos al +34 910 88 44 20 o vía WhatsApp al +34 614 143 763.',
+        content: 'En **Nexo Talento** disponemos de consultores sénior para atenderte de forma personalizada. Para perfiles clave o búsquedas inmediatas en España, puedes llamarnos o escribirnos por WhatsApp.',
         timestamp: 'Ahora',
         agentType: activeAgent
       };

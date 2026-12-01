@@ -143,7 +143,7 @@ export const ContactoPage: React.FC<ContactoPageProps> = ({
                 Atención directa para empresas y candidatos
               </span>
               <h3 className="text-lg sm:text-xl font-bold font-heading">
-                WhatsApp Nexo Talento: +34 614 143 763
+                Chatear por WhatsApp con Nexo Talento
               </h3>
               <p className={`text-xs ${
                 theme === 'dark' ? 'text-slate-300' : 'text-slate-600'

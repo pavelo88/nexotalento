@@ -98,20 +98,36 @@ function imageFormat(dataUrl: string): 'PNG' | 'JPEG' {
 }
 
 async function toDataUrl(source: string | Blob): Promise<string> {
-  if (typeof source === 'string' && source.startsWith('data:')) return source;
-
   const blob = typeof source === 'string'
-    ? await fetch(source).then((response) => {
-        if (!response.ok) throw new Error(`No se pudo cargar la foto (${response.status})`);
-        return response.blob();
-      })
+    ? source.startsWith('data:')
+      ? undefined
+      : await fetch(source).then((response) => {
+          if (!response.ok) throw new Error(`No se pudo cargar la foto (${response.status})`);
+          return response.blob();
+        })
     : source;
 
+  const rawDataUrl = blob
+    ? await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer la foto'));
+        reader.readAsDataURL(blob);
+      })
+    : String(source);
+  if (/^data:image\/(?:png|jpe?g);/iu.test(rawDataUrl)) return rawDataUrl;
+
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer la foto'));
-    reader.readAsDataURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth || image.width;
+      canvas.height = image.naturalHeight || image.height;
+      canvas.getContext('2d')?.drawImage(image, 0, 0);
+      try { resolve(canvas.toDataURL('image/png')); } catch (error) { reject(error); }
+    };
+    image.onerror = () => reject(new Error('No se pudo convertir la foto a un formato compatible'));
+    image.src = rawDataUrl;
   });
 }
 
@@ -190,7 +206,7 @@ function normalizeProfile(profile: GenericProfile | ProfilePdfData): GenericProf
       photo: profile.photoDataUrl ?? undefined,
       specialties: clean(profile.skills) ? profile.skills!.split(/[,\n]/u).map((item) => item.trim()).filter(Boolean) : [],
       education: clean(profile.education) ? [{ title: profile.education! }] : [],
-      experience: clean(profile.experience) ? [{ role: profile.experience! }] : [],
+      experience: clean(profile.experience) ? [{ role: 'Experiencia profesional', description: profile.experience! }] : [],
     };
   }
   return profile;
@@ -266,7 +282,7 @@ function drawExperience(doc: jsPDF, experiences: ProfileExperience[], x: number,
     const heading = [experience.role, experience.company, experience.period].filter(Boolean).join(' | ');
     y = textBlock(doc, heading, x, y, MAIN_WIDTH, { size: 8.8, color: COLORS.navy, style: 'bold', line: 11, maxLines: 1 });
     const detail = [experience.description, ...(experience.bullets ?? [])].filter(Boolean).join(' · ');
-    if (detail) y = textBlock(doc, detail, x, y + 2, MAIN_WIDTH, { size: 8.2, color: COLORS.slate, line: 10.5, maxLines: 2 });
+    if (detail) y = textBlock(doc, detail, x, y + 2, MAIN_WIDTH, { size: 8.2, color: COLORS.slate, line: 10.5, maxLines: 4 });
     y += 8;
   });
   return y;
@@ -311,7 +327,7 @@ export async function generateProfilePdf(profile: GenericProfile | ProfilePdfDat
   doc.line(MAIN_X, 137, PAGE_WIDTH - 28, 137);
 
   y = sectionTitle(doc, 'Perfil profesional', MAIN_X, 166, MAIN_WIDTH);
-  y = textBlock(doc, normalizedProfile.summary || 'Información profesional pendiente de completar.', MAIN_X, y, MAIN_WIDTH, { size: 8.8, color: COLORS.slate, line: 12, maxLines: 4 }) + 10;
+  y = textBlock(doc, normalizedProfile.summary || 'Información profesional pendiente de completar.', MAIN_X, y, MAIN_WIDTH, { size: 8.8, color: COLORS.slate, line: 12, maxLines: 6 }) + 10;
 
   y = sectionTitle(doc, 'Experiencia relevante', MAIN_X, y, MAIN_WIDTH);
   y = drawExperience(doc, normalizedProfile.experience ?? [], MAIN_X, y);

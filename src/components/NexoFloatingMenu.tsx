@@ -35,7 +35,7 @@ export const NexoFloatingMenu: React.FC<NexoFloatingMenuProps> = () => {
         rel="noopener noreferrer"
         className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 bg-[#25D366] hover:bg-[#20ba59] text-white"
         aria-label="Contactar directamente por WhatsApp con Nexo Talento"
-        title="WhatsApp Consultor Directo (+34 614 143 763)"
+        title="Chatear por WhatsApp"
       >
         {/* Pulsing Aura */}
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#25D366] opacity-30 pointer-events-none" />
@@ -53,7 +53,7 @@ export const NexoFloatingMenu: React.FC<NexoFloatingMenuProps> = () => {
 
         {/* Tooltip on Hover */}
         <span className="absolute right-full mr-3 px-3.5 py-1.5 rounded-xl bg-slate-950/95 text-emerald-300 text-xs font-extrabold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl border border-emerald-500/30">
-          WhatsApp Consultor (+34 614 143 763)
+          Chatear por WhatsApp
         </span>
       </a>
     </div>

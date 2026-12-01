@@ -11,6 +11,8 @@ import { verifyAdminToken } from "./src/server/firebase-admin";
 import { validateRealEmail } from "./src/server/emailValidator";
 import { createLead, createTrackingEvent, listAdminApplications, listAdminLeads, listAdminTrackingEvents } from "./src/server/firestore-repository";
 import { readLegacyLeadsForDevelopment } from "./src/server/legacy-leads";
+import { hasEnoughLocalProfileData, parseCvText } from "./src/features/profiles/cvTextParser";
+import { extractPdfData } from "./src/features/profiles/cvExtraction";
 
 dotenv.config();
 
@@ -693,8 +695,10 @@ app.post("/api/chat", async (req, res) => {
 
 
 const MAX_CV_FILE_BYTES = 3.5 * 1024 * 1024;
+const CV_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-type CvExtraction = { text: string } | { status: number; error: string };
+type CvVisionSource = { base64: string; mimeType: string };
+type CvExtraction = { text: string; photoDataUrl?: string } | { vision: CvVisionSource } | { status: number; error: string };
 
 async function extractCvFile(sourceFile: unknown): Promise<CvExtraction> {
   if (!sourceFile || typeof sourceFile !== "object" ||
@@ -702,7 +706,8 @@ async function extractCvFile(sourceFile: unknown): Promise<CvExtraction> {
     return { status: 400, error: "Envía el contenido del archivo en sourceFile.base64." };
   }
 
-  const base64 = sourceFile.base64.trim().replace(/^data:[^,;]*;base64,/i, "");
+  const file = sourceFile as { base64: string; mimeType?: unknown };
+  const base64 = file.base64.trim().replace(/^data:[^,;]*;base64,/i, "");
   if (base64.length > Math.ceil(MAX_CV_FILE_BYTES / 3) * 4) {
     return { status: 413, error: "El archivo supera el límite de 3,5 MB." };
   }
@@ -719,22 +724,30 @@ async function extractCvFile(sourceFile: unknown): Promise<CvExtraction> {
     return { status: 413, error: "El archivo supera el límite de 3,5 MB." };
   }
 
+  const mimeType = typeof file.mimeType === "string" ? file.mimeType.toLowerCase() : "";
+  if (CV_IMAGE_MIME_TYPES.has(mimeType)) {
+    return { vision: { base64, mimeType } };
+  }
+
   const isPdf = buffer.subarray(0, 1024).includes("%PDF-");
   const isZip = buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
   if (!isPdf && !isZip) {
-    return { status: 415, error: "El formato no es compatible. Usa un archivo PDF o DOCX." };
+    return { status: 415, error: "El formato no es compatible. Usa un archivo PDF, DOCX o imagen JPG, PNG o WEBP." };
   }
 
   let text: string;
   try {
     if (isPdf) {
-      const { PDFParse } = await import("pdf-parse");
-      const parser = new PDFParse({ data: new Uint8Array(buffer), isEvalSupported: false });
-      try {
-        text = (await parser.getText()).text;
-      } finally {
-        await parser.destroy();
+      const extractedPdf = await extractPdfData(new Uint8Array(buffer));
+      text = extractedPdf.text;
+      const cleanText = sanitizeInput(text);
+      if (cleanText.length < 20) {
+        return {
+          status: 422,
+          error: "El archivo no contiene suficiente texto extraíble. Si es un escaneo, usa un PDF con texto seleccionable o pega el texto del CV.",
+        };
       }
+      return { text: cleanText, ...(extractedPdf.photoDataUrl ? { photoDataUrl: extractedPdf.photoDataUrl } : {}) };
     } else {
       const { default: mammoth } = await import("mammoth");
       text = (await mammoth.extractRawText({ buffer })).value;
@@ -766,17 +779,41 @@ app.post("/api/analyze-cv", async (req, res) => {
     const manualText = sanitizeInput(rawCvText);
     const extracted = sourceFile == null ? undefined : await extractCvFile(sourceFile);
     const cvText = extracted && "text" in extracted ? extracted.text : manualText;
+    const vision = extracted && "vision" in extracted ? extracted.vision : undefined;
 
-    if (cvText.length < 20) {
+    if (!vision && cvText.length < 20) {
       if (extracted && "error" in extracted) {
         res.status(extracted.status).json({ error: extracted.error });
         return;
       }
-      res.status(400).json({ error: "Adjunta un PDF o DOCX, o pega al menos 20 caracteres del CV." });
+      res.status(400).json({ error: "Adjunta un PDF, DOCX o imagen, o pega al menos 20 caracteres del CV." });
       return;
     }
 
     const targetRole = sanitizeInput(rawTargetRole) || "Posición Ejecutiva / Tech";
+    const localProfile = parseCvText(cvText);
+    const extractedPhoto = extracted && "photoDataUrl" in extracted ? extracted.photoDataUrl : undefined;
+    const localProfileReady = !vision && hasEnoughLocalProfileData(localProfile);
+    if (localProfileReady) {
+      const wordCount = cvText.split(/\s+/).length;
+      const isTech = /javascript|typescript|react|python|java|cloud|aws|devops|backend|frontend|ai|data/i.test(cvText);
+      const isDirector = /director|gerente|head of|vp|chief|cfo|cto|cmo|ceo|liderazgo/i.test(cvText);
+      res.json({
+        candidateName: localProfile.candidateName,
+        headline: localProfile.headline,
+        seniorityLevel: isDirector ? "Director / C-Level (+10 años)" : isTech ? "Senior Tech Specialist (6-9 años)" : "Senior Professional (5-8 años)",
+        fitScore: Math.min(94, Math.max(78, Math.round(75 + (wordCount / 40)))),
+        recommendedRoles: localProfile.headline ? [localProfile.headline] : [],
+        executiveSummary: localProfile.executiveSummary,
+        experience: localProfile.experience,
+        education: localProfile.education,
+        skills: localProfile.skills,
+        contact: localProfile.contact,
+        ...(extractedPhoto ? { photoDataUrl: extractedPhoto } : {}),
+        provider: "local"
+      });
+      return;
+    }
     const systemPrompt = `Actúa como Director de Selección y Headhunter Sénior de Nexo Talento en España.
 Analiza el siguiente CV para la posición objetivo "${targetRole}".
 Aplica los criterios de selección de 2026 (Metodología STAR, adecuación a bandas salariales de España, competencias de liderazgo, brechas formativas y compliance con la Directiva UE de Transparencia).
@@ -784,36 +821,70 @@ Aplica los criterios de selección de 2026 (Metodología STAR, adecuación a ban
 Devuelve EXCLUSIVAMENTE un JSON válido con este formato:
 {
   "candidateName": "Nombre estimado o Profesional Analizado",
+  "headline": "Titular profesional",
   "seniorityLevel": "Senior (5-8 años) / Lead / Director / C-Level",
   "fitScore": 88,
   "marketSalaryEstimate": "75.000 € - 95.000 € Bruto Anual",
   "strengths": ["Fortaleza 1 con métrica", "Fortaleza 2", "Fortaleza 3"],
   "growthAreas": ["Área de mejora 1", "Área de mejora 2"],
   "recommendedRoles": ["Rol 1", "Rol 2", "Rol 3"],
-  "executiveSummary": "Resumen ejecutivo del perfil en 2 párrafos concisos con recomendaciones de impacto."
+  "executiveSummary": "Resumen ejecutivo del perfil en 2 párrafos concisos con recomendaciones de impacto.",
+  "experience": "Experiencia profesional extraída del CV",
+  "education": "Formación académica y certificaciones",
+  "skills": "Especialidades y habilidades separadas por comas",
+  "contact": { "email": "", "phone": "", "location": "" }
 }`;
 
     const userMessage = `CV a evaluar:\n"""\n${cvText}\n"""`;
-    const aiResult = await generateAIResponse(systemPrompt, userMessage, undefined, true);
+    let aiResult: { text: string; provider: 'gemini' | 'nvidia' | 'openai' | 'heuristic' };
+    if (vision) {
+      const ai = getGenAI();
+      if (!ai) {
+        res.status(503).json({ error: "El análisis de imágenes no está disponible temporalmente. Inténtalo de nuevo en unos minutos." });
+        return;
+      }
+      try {
+        const response = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [{
+            role: "user",
+            parts: [
+              { text: `${systemPrompt}\n\nExtrae el nombre y la información visible de la imagen. No inventes datos.` },
+              { inlineData: { mimeType: vision.mimeType, data: vision.base64 } },
+            ],
+          }],
+          config: { responseMimeType: "application/json" },
+        });
+        aiResult = { text: response.text || "", provider: "gemini" };
+      } catch (error) {
+        console.warn("Gemini no pudo analizar la imagen:", error);
+        res.status(503).json({ error: "No se pudo analizar la imagen en este momento. Inténtalo de nuevo." });
+        return;
+      }
+    } else {
+      aiResult = await generateAIResponse(systemPrompt, userMessage, undefined, true);
+    }
 
     if (aiResult.text) {
       try {
         const cleanJson = aiResult.text.trim().replace(/^```json\s*/, "").replace(/\s*```$/, "");
         const parsed = JSON.parse(cleanJson);
-        res.json({ ...parsed, provider: aiResult.provider });
+        res.json({ ...parsed, ...(extractedPhoto ? { photoDataUrl: extractedPhoto } : {}), provider: aiResult.provider });
         return;
       } catch (parseErr) {
         console.warn("Fallo al parsear JSON devuelto por AI, usando heurístico:", parseErr);
       }
     }
 
-    // Heuristic Fallback Analysis
+    // Fallback determinista: usa el texto real del PDF para no generar una hoja vacía.
+    const parsedProfile = parseCvText(cvText);
     const wordCount = cvText.split(/\s+/).length;
     const isTech = /javascript|typescript|react|python|java|cloud|aws|devops|backend|frontend|ai|data/i.test(cvText);
     const isDirector = /director|gerente|head of|vp|chief|cfo|cto|cmo|ceo|liderazgo/i.test(cvText);
 
     res.json({
-      candidateName: "Candidato Evaluado",
+      candidateName: parsedProfile.candidateName || "Candidato Evaluado",
+      headline: parsedProfile.headline,
       seniorityLevel: isDirector ? "Director / C-Level (+10 años)" : isTech ? "Senior Tech Specialist (6-9 años)" : "Senior Professional (5-8 años)",
       fitScore: Math.min(94, Math.max(78, Math.round(75 + (wordCount / 40)))),
       marketSalaryEstimate: isDirector ? "85.000 € - 130.000 € + 25% Variable" : isTech ? "65.000 € - 90.000 € Bruto Anual" : "55.000 € - 75.000 € Bruto Anual",
@@ -827,12 +898,19 @@ Devuelve EXCLUSIVAMENTE un JSON válido con este formato:
         "Estructurar las experiencias bajo el formato STAR para entrevistas de Executive Search",
         "Destacar certificaciones clave y proyectos de transformación digital"
       ],
-      recommendedRoles: isDirector
+      recommendedRoles: parsedProfile.headline
+        ? [parsedProfile.headline]
+        : isDirector
         ? ["Director de Operaciones", "Chief Technology Officer (CTO)", "Director de Unidad de Negocio"]
         : isTech
           ? ["Tech Lead / Engineering Manager", "Senior Cloud Architect", "Lead Software Engineer"]
           : ["Head of Department", "Senior Project Manager", "Business Development Lead"],
-      executiveSummary: "El perfil presenta una base técnica y ejecutiva sólida, con alta idoneidad para procesos de Headhunting en compañías en fase de crecimiento en Madrid y Barcelona. Recomendamos reforzar las métricas cuantificables de impacto para maximizar la banda retributiva en negociaciones de oferta final.",
+      executiveSummary: parsedProfile.executiveSummary || "El perfil presenta una base técnica y ejecutiva sólida. Recomendamos reforzar las métricas cuantificables de impacto para maximizar la claridad del perfil profesional.",
+      experience: parsedProfile.experience,
+      education: parsedProfile.education,
+      skills: parsedProfile.skills,
+      contact: parsedProfile.contact,
+      ...(extractedPhoto ? { photoDataUrl: extractedPhoto } : {}),
       provider: "heuristic"
     });
   } catch (error) {

@@ -340,7 +340,7 @@ export const TestimoniosPage: React.FC<TestimoniosPageProps> = ({
               className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow-lg btn-spring-press"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>WhatsApp: +34 614 143 763</span>
+              <span>Chatear por WhatsApp</span>
             </a>
 
             <button

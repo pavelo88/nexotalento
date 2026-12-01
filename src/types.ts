@@ -3,6 +3,7 @@ export type PageRoute =
   | '/servicios'
   | '/por-que-elegirnos'
   | '/testimonios'
+  | '/seleccion-de-personal'
   | '/proceso'
   | '/contacto'
   | '/vacantes'

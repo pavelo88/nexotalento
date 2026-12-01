@@ -30,7 +30,7 @@ const FAQS: FAQItem[] = [
   },
   {
     question: '¿Cómo puedo consultar una vacante o solicitar una propuesta personalizada?',
-    answer: 'Puedes escribirnos directamente a nuestro WhatsApp oficial (+34 614 143 763) o llamarnos para coordinar una reunión de briefing. Un Senior Talent Partner analizará el perfil que necesitas y te enviará una estimación de plazos y bandas salariales en menos de 24 horas.'
+    answer: 'Puedes escribirnos directamente a nuestro WhatsApp oficial o llamarnos para coordinar una reunión de briefing. Un Senior Talent Partner analizará el perfil que necesitas y te enviará una estimación de plazos y bandas salariales en menos de 24 horas.'
   }
 ];
 

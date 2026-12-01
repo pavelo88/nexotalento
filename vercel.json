@@ -6,6 +6,11 @@
       "source": "/agentes-ia",
       "destination": "/servicios",
       "permanent": true
+    },
+    {
+      "source": "/proceso",
+      "destination": "/seleccion-de-personal",
+      "permanent": true
     }
   ],
   "rewrites": [

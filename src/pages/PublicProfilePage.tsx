@@ -50,7 +50,7 @@ export const PublicProfilePage: React.FC<PublicProfilePageProps> = ({ slug }) =>
         {profile.education?.length ? <section><h2 className="text-xs font-bold uppercase tracking-widest text-cyan-600">Formación</h2><div className="mt-4 grid sm:grid-cols-2 gap-4">{profile.education.map((item, index) => <article key={`${item.title}-${index}`} className={`rounded-2xl border p-5 ${dark ? 'border-slate-800 bg-slate-900/70' : 'border-slate-200 bg-white'}`}><h3 className="font-extrabold flex items-center gap-2"><GraduationCap className="w-4 h-4 text-cyan-500" />{item.title}</h3><p className="mt-1 text-sm opacity-70">{[item.institution, item.period].filter(Boolean).join(' · ')}</p></article>)}</div></section> : null}
         {profile.links?.length ? <section className="flex flex-wrap gap-3">{profile.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950"><ExternalLink className="w-4 h-4" />{link.label}</a>)}</section> : null}
       </main>
-      <footer className="max-w-5xl mx-auto px-6 pb-10 text-xs opacity-50">Perfil publicado con Nexo Talento · {profile.slug}.nexotalento.com</footer>
+      <footer className="max-w-5xl mx-auto px-6 pb-10 text-xs opacity-50">Perfil publicado con Nexo Talento · {profile.slug}.nexotalentos.com</footer>
     </div>
   );
 };

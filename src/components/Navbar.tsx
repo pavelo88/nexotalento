@@ -49,14 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
-  const hasNavbarSurface = isScrolled || mobileMenuOpen || activeDropdown !== null;
-  const headerUsesDarkBrand = theme === 'dark' || ((currentPath === '/' || currentPath === '/jobhunting') && !hasNavbarSurface);
-  const isTransparentDarkHero = (currentPath === '/' || currentPath === '/jobhunting') && !hasNavbarSurface;
+  const darkNavbarSurface = theme === 'dark' || currentPath === '/jobhunting';
+  const hasNavbarSurface = isScrolled || mobileMenuOpen || activeDropdown !== null || currentPath === '/jobhunting';
+  const headerUsesDarkBrand = darkNavbarSurface || (currentPath === '/' && !hasNavbarSurface);
+  const isTransparentDarkHero = currentPath === '/' && !hasNavbarSurface;
   const navItemClass = (isActive: boolean) => `px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold tracking-tight transition-all duration-150 cursor-pointer ${
     isActive
-      ? hasNavbarSurface && theme === 'light' ? 'bg-slate-900 text-white font-bold' : 'bg-slate-800 text-white font-bold'
-      : hasNavbarSurface && theme === 'light'
+       ? hasNavbarSurface && !darkNavbarSurface ? 'bg-slate-900 text-white font-bold' : 'bg-slate-800 text-white font-bold'
+      : hasNavbarSurface && !darkNavbarSurface
         ? 'text-slate-800 hover:text-slate-950 hover:bg-slate-100'
+      : darkNavbarSurface
+          ? 'text-white hover:text-cyan-200 hover:bg-white/10'
         : isTransparentDarkHero
           ? 'text-white drop-shadow-md hover:text-cyan-200 hover:bg-white/10'
           : 'text-slate-900 hover:text-slate-950 hover:bg-slate-100/80'
@@ -102,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       ref={navRef}
       className={`nexo-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         hasNavbarSurface
-          ? theme === 'dark'
+          ? darkNavbarSurface
             ? 'bg-slate-950/90 backdrop-blur-2xl border-b border-slate-800/80 shadow-2xl py-2.5'
             : 'bg-white/90 backdrop-blur-2xl border-b border-slate-200 shadow-xl py-2.5'
           : 'bg-transparent border-b border-transparent py-4'
@@ -163,10 +166,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 2. Buscar Personal (Para empresas) */}
             <button
               id="nav-buscar-personal-btn"
-              onClick={() => handleLinkClick('/proceso')}
-              className={navItemClass(currentPath === '/proceso')}
+                onClick={() => handleLinkClick('/seleccion-de-personal')}
+                className={navItemClass(currentPath === '/seleccion-de-personal' || currentPath === '/proceso')}
             >
-              Buscar Personal
+                Selección de Personal
             </button>
 
             {/* 3. Vacantes (Para candidatos) */}
@@ -280,14 +283,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               Servicios de Selección
             </button>
 
-            {/* Buscar Personal (Corregido para ir siempre a /proceso) */}
+            {/* Selección de Personal: ruta pública descriptiva con alias histórico */}
             <button
-              onClick={() => handleLinkClick('/proceso')}
+              onClick={() => handleLinkClick('/seleccion-de-personal')}
               className={`p-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${
-                currentPath === '/proceso' ? 'bg-cyan-500 text-slate-950' : 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-950'
+                currentPath === '/seleccion-de-personal' || currentPath === '/proceso' ? 'bg-cyan-500 text-slate-950' : 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-950'
               }`}
             >
-              <span>Buscar Personal</span>
+              <span>Selección de Personal</span>
               <Users className="w-3.5 h-3.5" />
             </button>
             
@@ -337,7 +340,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-full py-3 px-3 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400 fill-emerald-400" />
-              <span>Chatear por WhatsApp (+34 614 143 763)</span>
+              <span>Chatear por WhatsApp</span>
             </a>
           </div>
 

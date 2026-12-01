@@ -64,11 +64,20 @@ function AppContent() {
         return;
       }
 
+      // Mantener /proceso como alias histórico, pero concentrar la ruta pública
+      // y su señal SEO en un nombre descriptivo para empresas.
+      if (pathname === '/proceso') {
+        window.history.replaceState({}, '', `/seleccion-de-personal${window.location.search}${window.location.hash}`);
+        setCurrentPath('/seleccion-de-personal');
+        return;
+      }
+
       const validRoutes: PageRoute[] = [
         '/',
         '/servicios',
         '/por-que-elegirnos',
         '/testimonios',
+        '/seleccion-de-personal',
         '/proceso',
         '/contacto',
         '/vacantes',
@@ -248,7 +257,7 @@ function AppContent() {
                 />
               )}
 
-              {currentPath === '/proceso' && (
+              {(currentPath === '/seleccion-de-personal' || currentPath === '/proceso') && (
                 <ProcesoPage
                   onNavigate={handleNavigate}
                   onOpenAIAgent={handleOpenAIAgent}
@@ -334,6 +343,7 @@ function AppContent() {
             onOpenAIAgent={handleOpenAIAgent}
             onOpenCVAnalyzer={() => setIsCVModalOpen(true)}
             onOpenConcierge={() => setIsConciergeOpen(true)}
+            hideTopBanner={currentPath === '/seleccion-de-personal' || currentPath === '/proceso'}
           />
         )}
       </div>

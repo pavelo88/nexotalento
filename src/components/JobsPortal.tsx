@@ -103,7 +103,7 @@ export const JobsPortal: React.FC<JobsPortalProps> = ({ onOpenCVAnalyzer, isFull
           </p>
         </div>
 
-        <div className={`sticky top-20 z-20 mb-8 rounded-2xl border p-3 shadow-lg backdrop-blur-xl ${
+        <div className={`sticky top-20 z-20 mb-8 rounded-2xl border p-3 shadow-lg backdrop-blur-xl lg:static lg:z-auto ${
           theme === 'dark'
             ? 'border-slate-700/80 bg-slate-900/95 shadow-black/40'
             : 'border-slate-200 bg-white/95 shadow-slate-200/60'

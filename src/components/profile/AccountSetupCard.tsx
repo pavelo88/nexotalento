@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { Eye, EyeOff, LoaderCircle, UserRound, ShieldCheck, Mail } from 'lucide-react';
+import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { Eye, EyeOff, LoaderCircle, UserRound, ShieldCheck, Mail, LogIn } from 'lucide-react';
 import { auth, db } from '../../lib/firebase';
 import { verifyEmailIsReal } from '../../lib/emailValidator';
 
@@ -44,11 +44,19 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
     }
 
     setIsCreatingAccount(true);
+    const emailActionSettings = typeof window !== 'undefined'
+      ? { url: `${window.location.origin}/crear-perfil?modo=ingresar`, handleCodeInApp: false }
+      : undefined;
 
     try {
       if (mode === 'login') {
         const credential = await signInWithEmailAndPassword(auth, cleanEmail, accountForm.password);
-        onSuccess(credential.user.displayName || cleanEmail.split('@')[0], cleanEmail);
+        const accountSnapshot = await getDoc(doc(db, 'users', credential.user.uid)).catch(() => null);
+        const savedName = accountSnapshot?.data()?.displayName;
+        if (!credential.user.emailVerified) {
+          try { await sendEmailVerification(credential.user, emailActionSettings); } catch { /* El acceso no debe bloquearse por el proveedor de correo. */ }
+        }
+        onSuccess(typeof savedName === 'string' && savedName.trim() ? savedName : credential.user.displayName || cleanEmail.split('@')[0], cleanEmail);
         return;
       }
       // 1. Verificación exhaustiva de correo real (sintaxis RFC, anti-desechables y resolución DNS MX)
@@ -64,6 +72,7 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
 
       // 2. Creación en Firebase Authentication
       const credential = await createUserWithEmailAndPassword(auth, cleanEmail, accountForm.password);
+      await updateProfile(credential.user, { displayName: cleanName });
 
       // 3. Registro atómico en Firestore con trazabilidad y estado de verificación
       await setDoc(doc(db, 'users', credential.user.uid), {
@@ -83,7 +92,7 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
       });
 
       // 4. Envío de correo de verificación
-      await sendEmailVerification(credential.user);
+      await sendEmailVerification(credential.user, emailActionSettings);
 
       onSuccess(cleanName, cleanEmail);
     } catch (error: any) {
@@ -91,7 +100,8 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
       const message = String(error?.message || '');
 
       if (code.includes('email-already-in-use') || message.includes('EMAIL_EXISTS')) {
-        setAccountError('Ese correo ya tiene una cuenta. Usa “Iniciar sesión” para continuar.');
+        setMode('login');
+        setAccountError('Ese correo ya tiene una cuenta. Cambiamos el formulario a “Ingresar a mi perfil”.');
       } else if (code.includes('configuration-not-found') || message.includes('CONFIGURATION_NOT_FOUND')) {
         setAccountError(
           'El registro no está disponible temporalmente. Escríbenos por WhatsApp y el equipo te ayudará a completar tu perfil.'
@@ -125,6 +135,15 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
           <p className={`text-xs leading-relaxed ${muted} mb-4`}>
             {mode === 'register' ? 'Tu espacio privado para cargar tu CV, añadir tu fotografía y activar tu perfil profesional.' : 'Continúa tu perfil y revisa las postulaciones que ya has enviado.'}
           </p>
+
+          <button
+            type="button"
+            onClick={() => { setMode((current) => current === 'register' ? 'login' : 'register'); setAccountError(null); }}
+            className={`mb-4 w-full rounded-xl border px-4 py-3 text-sm font-black flex items-center justify-center gap-2 transition-colors ${isDark ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300 hover:bg-cyan-400/20' : 'border-cyan-500/40 bg-cyan-50 text-cyan-700 hover:bg-cyan-100'}`}
+          >
+            <LogIn className="w-4 h-4" />
+            {mode === 'register' ? 'Ya tengo cuenta · Ingresar a mi perfil' : 'Volver a crear mi cuenta'}
+          </button>
 
           <div className="space-y-3">
             {mode === 'register' && <div>
@@ -200,10 +219,6 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
                 <ShieldCheck className="w-4 h-4" /> {mode === 'register' ? 'Crear mi cuenta protegida' : 'Ingresar a mi perfil'}
               </>
             )}
-          </button>
-
-          <button type="button" onClick={() => { setMode((current) => current === 'register' ? 'login' : 'register'); setAccountError(null); }} className="mt-3 w-full text-center text-xs font-bold text-cyan-500 hover:text-cyan-400">
-            {mode === 'register' ? 'Ya tengo una cuenta · Iniciar sesión' : 'No tengo cuenta · Crear perfil'}
           </button>
 
           <p className={`mt-3 text-[10px] text-center ${muted}`}>Tus documentos y datos quedan protegidos en tu espacio privado.</p>

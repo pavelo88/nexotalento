@@ -51,7 +51,7 @@ Una bolsa de talento no equivale a una oferta laboral activa. Solo las vacantes 
 
 - `/`: bifurcación principal para empresas y profesionales.
 - `/servicios`: catálogo de soluciones.
-- `/proceso`: metodología de selección.
+- `/seleccion-de-personal`: metodología de selección.
 - `/vacantes`: oportunidades y filtros.
 - `/jobhunting`: acompañamiento profesional.
 - `/crear-perfil`: creación de perfil.

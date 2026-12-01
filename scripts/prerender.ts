@@ -73,7 +73,7 @@ const ROUTES: RouteMetadata[] = [
         title: 'Entrega de Terna en 18 Días Hábiles',
         desc: 'Reducimos los tiempos habituales de selección a solo dieciocho días laborables. No te hacemos esperar meses. Presentamos tres finalistas listos para tu entrevista final.',
         linkText: 'Ver Nuestro Proceso Ágil',
-        linkHref: '/proceso'
+        linkHref: '/seleccion-de-personal'
       },
       {
         title: 'Blindaje Legal Total según la Ley Laboral',
@@ -143,7 +143,7 @@ const ROUTES: RouteMetadata[] = [
     ]
   },
   {
-    path: '/proceso',
+    path: '/seleccion-de-personal',
     title: 'Proceso de Selección Ejecutiva en 18 Días | Nexo Talentos',
     description: 'Metodología ágil en 5 fases para identificar y contratar líderes clave en 18 días hábiles con total confidencialidad y garantía de reposición.',
     h1: 'El Proceso de Executive Search Paso a Paso',
@@ -389,13 +389,13 @@ const ROUTES: RouteMetadata[] = [
         title: 'Coste Diario por Puesto Vacante',
         desc: 'Calculamos el dinero que pierde tu empresa cada día sin ese líder. Multiplicamos el sueldo diario por el valor que aporta el puesto.',
         linkText: 'Acelerar Contratación',
-        linkHref: '/proceso'
+        linkHref: '/seleccion-de-personal'
       },
       {
         title: 'Cierre de la Posición en 18 Días',
         desc: 'Las firmas clásicas tardan tres o cuatro meses. Nosotros te entregamos candidatos en dieciocho días laborables para que ahorres tiempo.',
         linkText: 'Ver Metodología de 18 Días',
-        linkHref: '/proceso'
+        linkHref: '/seleccion-de-personal'
       },
       {
         title: 'Ahorro Real de Miles de Euros',
@@ -581,7 +581,7 @@ function prerender() {
         <nav aria-label="Navegación principal">
           <a href="/">Inicio</a>
           <a href="/servicios">Servicios de Selección</a>
-          <a href="/proceso">Proceso en 18 Días</a>
+          <a href="/seleccion-de-personal">Selección de Personal en 18 Días</a>
           <a href="/vacantes">Ofertas de Empleo</a>
           <a href="/guia-salarial">Guía Salarial 2026</a>
           <a href="/testimonios">Casos de Éxito</a>

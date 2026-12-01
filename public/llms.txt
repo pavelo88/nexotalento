@@ -30,7 +30,7 @@
 
 - `/`: portada para empresas y profesionales.
 - `/servicios`: soluciones de selección y talento.
-- `/proceso`: metodología de trabajo.
+- `/seleccion-de-personal`: metodología de trabajo para empresas.
 - `/vacantes`: oportunidades laborales publicadas.
 - `/jobhunting`: acompañamiento profesional.
 - `/crear-perfil`: creación de perfil de candidato.

@@ -13,7 +13,7 @@ export const useScrollReveal = () => {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px 4% 0px' }
     ) : null;
 
     const register = (section: HTMLElement) => {

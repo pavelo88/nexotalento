@@ -97,7 +97,7 @@ export const MethodologySection: React.FC<MethodologySectionProps> = ({ onNaviga
           {onNavigateToProcess && (
             <button
               type="button"
-              onClick={() => onNavigateToProcess('/proceso')}
+              onClick={() => onNavigateToProcess('/seleccion-de-personal')}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs transition-all shadow-lg shadow-cyan-500/20 flex items-center gap-2 hover:scale-105 cursor-pointer shrink-0"
             >
               <span>Ver Metodología Completa &amp; Fases</span>
@@ -130,7 +130,7 @@ export const MethodologySection: React.FC<MethodologySectionProps> = ({ onNaviga
             return (
               <div
                 key={`${step.number}-${idx}`}
-                onClick={() => onNavigateToProcess && onNavigateToProcess('/proceso')}
+                onClick={() => onNavigateToProcess && onNavigateToProcess('/seleccion-de-personal')}
                 className={`glass-card w-[310px] sm:w-[350px] shrink-0 p-5 rounded-2xl border flex flex-col justify-between transition-all duration-300 hover:scale-[1.03] cursor-pointer relative group select-none ${
                   theme === 'dark'
                     ? 'bg-slate-900/85 border-slate-800 hover:border-cyan-500/60 shadow-xl shadow-black/40 hover:bg-slate-900'
@@ -209,7 +209,7 @@ export const MethodologySection: React.FC<MethodologySectionProps> = ({ onNaviga
           {onNavigateToProcess && (
             <button
               type="button"
-              onClick={() => onNavigateToProcess('/proceso')}
+              onClick={() => onNavigateToProcess('/seleccion-de-personal')}
               className={`text-xs font-bold ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700'} hover:underline flex items-center gap-1 shrink-0 cursor-pointer`}
             >
               <span>Explorar Protocolos de Garantía</span>
