@@ -68,6 +68,13 @@
 **Próximos pasos:** Revisar el comportamiento de scroll en el despliegue una vez Vercel termine la publicación.
 **Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/motion/Reveal.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
 
+## [2026-12-01] - Nexo Talento - Codex
+**Qué se hizo:** Se ajustó el margen de activación de las animaciones a `-17.5%`, como punto intermedio entre la aparición demasiado tardía de `-50%` y la demasiado temprana de `15%`.
+**Resultado:** `npm run lint` y `git diff --check` pasan.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
+**Próximos pasos:** Revisar en localhost y hacer push cuando Pablo lo solicite.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/motion/Reveal.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
+
 ## [2026-11-24] - Nexo Talento - Codex
 **Qué se hizo:** Se reemplazó la animación de secciones completas por entradas por nivel: encabezado primero y tarjetas escalonadas después. Un agente independiente restauró el navbar transparente al inicio y su superficie legible al desplazarse o abrir menús.
 **Resultado:** La portada ya no revela título y tarjetas en un solo bloque. El navbar conserva todos sus ítems, desplegable de Servicios, Calculadora ROI y `Tu próximo empleo`. `npm run build` y `git diff --check` pasan.
@@ -472,3 +479,24 @@
 **Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
 **Próximos pasos:** Revisar el cambio en móvil y publicar solo cuando Pablo lo solicite.
 **Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/ContactSection.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-12-01] - Nexo Talento - Codex
+**Qué se hizo:** Se ajustó el sistema `Reveal` para que las tarjetas entren aproximadamente un 15% antes y vuelvan a ocultarse al salir del viewport. Se comentó la sección “Comunidad Nexo” del landing, conservando su componente para una posible restauración.
+**Resultado:** `npm run lint` y `git diff --check` pasan. En `http://localhost:3001/` no aparecen “Comunidad Nexo” ni “Talento embajador”, y la sección de contacto continúa visible.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
+**Próximos pasos:** Revisar visualmente en móvil y hacer push cuando Pablo lo solicite.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/motion/Reveal.tsx; C:/dev/proyectos/nexotalentos/src/pages/HomePage.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-12-01] - Nexo Talento - Codex
+**Qué se hizo:** Se corrigió la animación de los CTA de “Impulso laboral”: ahora entran con `delay` reducido y no se vuelven a ocultar después de haber aparecido, mientras las tarjetas mantienen el comportamiento de salida al abandonar el viewport.
+**Resultado:** Los botones “Conocer Impulso laboral” y “Solicitar información” se ven correctamente en la tarjeta local. `npm run lint` y `git diff --check` pasan.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
+**Próximos pasos:** Hacer push cuando Pablo lo solicite.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/motion/Reveal.tsx; C:/dev/proyectos/nexotalentos/src/components/JobhuntingTeaserSection.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md
+
+## [2026-12-01] - Nexo Talento - Codex
+**Qué se hizo:** Se corrigió el sentido del margen de `IntersectionObserver`: el valor negativo estaba retrasando la aparición de los botones. Se cambió a margen positivo del 15% y umbral mínimo para activar las animaciones antes.
+**Resultado:** Los CTA del bloque “Impulso laboral” se activan antes de que el usuario llegue a ellos. `npm run lint` y `git diff --check` pasan.
+**Skills usadas/modificadas:** reglas-seguridad, modularidad-archivos, registrar-avance.
+**Próximos pasos:** Revisar y hacer push cuando Pablo lo solicite.
+**Archivos modificados:** C:/dev/proyectos/nexotalentos/src/components/motion/Reveal.tsx; C:/dev/proyectos/nexotalentos/AVANCE.md

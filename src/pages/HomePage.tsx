@@ -3,7 +3,6 @@ import { Hero } from '../components/Hero';
 import { BragBar } from '../components/BragBar';
 import { MetricStatsSection } from '../components/MetricStatsSection';
 import { PageRoute, AgentType } from '../types';
-import { NexoCommunitySection } from '../components/NexoCommunitySection';
 
 // Lazy loaded components for aggressive initial load code-splitting
 const FeaturedVacanciesSummary = lazy(() => import('../components/FeaturedVacanciesSummary').then(m => ({ default: m.FeaturedVacanciesSummary })));
@@ -74,7 +73,11 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* 8. Success Stories & Audited Testimonials */}
           <SuccessStories onNavigateToTestimonials={() => onNavigate('/testimonios')} />
 
-          <NexoCommunitySection onNavigate={onNavigate} />
+          {/*
+            Sección Comunidad Nexo temporalmente comentada por solicitud del cliente.
+            Se conserva el componente para poder restaurarlo sin perder contenido.
+          */}
+          {/* <NexoCommunitySection onNavigate={onNavigate} /> */}
 
           {/* 9. FAQ Section */}
           <FAQSection />

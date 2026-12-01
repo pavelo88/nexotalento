@@ -66,7 +66,7 @@ export const JobhuntingTeaserSection: React.FC<JobhuntingTeaserSectionProps> = (
               </Reveal>
 
               {/* CTAs */}
-              <Reveal delay={0.2}>
+              <Reveal delay={0.04} exitOnScroll={false}>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3">
                 <button
                   onClick={() => onNavigate('/jobhunting')}

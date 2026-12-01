@@ -6,13 +6,14 @@ interface RevealProps {
   className?: string;
   delay?: number;
   y?: number;
+  exitOnScroll?: boolean;
 }
 
 /**
- * Entrada ligeramente anticipada para que el movimiento acompañe el scroll,
- * sin esperar a que el bloque llegue al centro visual de la pantalla.
+ * Entrada y salida ligadas al scroll: los bloques vuelven a ocultarse al
+ * abandonar el viewport, y empiezan un 15% antes para que no aparezcan tarde.
  */
-export const Reveal: React.FC<RevealProps> = ({ children, className, delay = 0, y = 18 }) => {
+export const Reveal: React.FC<RevealProps> = ({ children, className, delay = 0, y = 18, exitOnScroll = true }) => {
   const reducedMotion = useReducedMotion();
 
   return (
@@ -20,7 +21,7 @@ export const Reveal: React.FC<RevealProps> = ({ children, className, delay = 0, 
       className={className}
       initial={reducedMotion ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.06, margin: '0px 0px -35% 0px' }}
+      viewport={{ once: !exitOnScroll, amount: 0.01, margin: '0px 0px -17.5% 0px' }}
       transition={{ duration: 0.48, delay, ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
