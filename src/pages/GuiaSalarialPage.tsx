@@ -91,6 +91,8 @@ export const GuiaSalarialPage: React.FC<GuiaSalarialPageProps> = ({
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-tr from-cyan-500/10 via-blue-600/10 to-indigo-600/10 blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Presentación y tabla salarial ocultas temporalmente; contenido conservado. */}
+        {false && <>
         {/* Hero Header */}
         <div className="text-center max-w-4xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/15 via-cyan-500/15 to-indigo-500/15 border border-cyan-500/30 px-4 py-1.5 rounded-full text-xs font-extrabold text-cyan-400 mb-4 animate-spring-in">
@@ -134,6 +136,8 @@ export const GuiaSalarialPage: React.FC<GuiaSalarialPageProps> = ({
             onNavigateToSalaryGuide={() => {}}
           />
         </div>
+
+        </>}
 
         {/* ================= EDITORIAL BLOG ARTICLES / RESEARCH DEEP DIVES ================= */}
         <div className="mb-16">

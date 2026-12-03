@@ -196,7 +196,8 @@ export const TestimoniosPage: React.FC<TestimoniosPageProps> = ({
         </div>
 
         {/* Detailed Case Studies Cards */}
-        <div className="space-y-8 mb-16">
+        {/* Casos detallados ocultos temporalmente; contenido conservado. */}
+        {false && <div className="space-y-8 mb-16">
           {filteredCases.map((cs) => (
             <div
               key={cs.id}
@@ -314,6 +315,8 @@ export const TestimoniosPage: React.FC<TestimoniosPageProps> = ({
             </div>
           ))}
         </div>
+
+        }
 
         {/* Direct WhatsApp Callout Banner */}
         <div className={`border rounded-3xl p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl ${

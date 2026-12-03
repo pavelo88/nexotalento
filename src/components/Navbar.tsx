@@ -51,8 +51,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { theme, toggleTheme } = useTheme();
   const darkNavbarSurface = theme === 'dark' || currentPath === '/jobhunting';
   const hasNavbarSurface = isScrolled || mobileMenuOpen || activeDropdown !== null || currentPath === '/jobhunting';
-  const headerUsesDarkBrand = darkNavbarSurface || (currentPath === '/' && !hasNavbarSurface);
-  const isTransparentDarkHero = currentPath === '/' && !hasNavbarSurface;
+  const headerUsesDarkBrand = darkNavbarSurface || ((currentPath === '/' || currentPath === '/servicios') && !hasNavbarSurface);
+  const isTransparentDarkHero = (currentPath === '/' || currentPath === '/servicios') && !hasNavbarSurface;
   const navItemClass = (isActive: boolean) => `px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold tracking-tight transition-all duration-150 cursor-pointer ${
     isActive
        ? hasNavbarSurface && !darkNavbarSurface ? 'bg-slate-900 text-white font-bold' : 'bg-slate-800 text-white font-bold'

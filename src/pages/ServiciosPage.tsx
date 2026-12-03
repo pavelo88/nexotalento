@@ -7,6 +7,7 @@ import { SpecializationSectorsSection } from '../components/SpecializationSector
 import { CompactServicesGrid } from '../components/services/CompactServicesGrid';
 import { legacyDetailedServices } from '../components/services/legacySpecializationContent';
 import { Reveal } from '../components/motion/Reveal';
+import { ServicesHero } from '../components/services/ServicesHero';
 
 interface ServiciosPageProps {
   onNavigate: (path: PageRoute) => void;
@@ -32,17 +33,20 @@ export const ServiciosPage: React.FC<ServiciosPageProps> = ({ onNavigate }) => {
   void legacyDetailedServices;
 
   return (
-    <main className={`relative min-h-screen overflow-hidden pb-24 pt-36 sm:pt-40 ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+    <main className={`relative min-h-screen overflow-hidden pb-24 ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       <div className="pointer-events-none absolute left-1/4 top-20 h-96 w-96 rounded-full bg-[#00A9A3]/10 blur-3xl" />
       <div className="pointer-events-none absolute right-10 top-1/2 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
+      <ServicesHero onNavigate={onNavigate} />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
+        {/* Encabezado anterior conservado temporalmente. */}
+        {false && <Reveal className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#00A9A3]/30 bg-[#00A9A3]/15 px-4 py-1.5 text-xs font-bold text-[#00A9A3]"><Layers className="h-3.5 w-3.5" />Soluciones para empresas y profesionales</div>
           <h1 className="font-heading text-3xl font-black tracking-tight sm:text-5xl">Selección de talento, <span className="bg-gradient-to-r from-[#00A9A3] to-blue-500 bg-clip-text text-transparent">impulso laboral y liderazgo</span> en España y Latam</h1>
           <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">Una propuesta clara para incorporar talento, consolidar equipos y acompañar decisiones profesionales importantes.</p>
-        </Reveal>
+        </Reveal>}
 
-        <CompactServicesGrid onNavigate={onNavigate} />
+        {/* Tarjetas compactas ocultas temporalmente; contenido conservado. */}
+        {false && <CompactServicesGrid onNavigate={onNavigate} />}
         <div id="areas-especializacion" className="mt-16 scroll-mt-28"><AreasEspecializacionSection onNavigate={onNavigate} /></div>
         <div className="mt-16"><SpecializationSectorsSection onNavigate={onNavigate} /></div>
 
