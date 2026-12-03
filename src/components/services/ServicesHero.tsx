@@ -4,9 +4,8 @@ import { PageRoute } from '../../types';
 
 export const ServicesHero: React.FC<{ onNavigate: (path: PageRoute) => void }> = ({ onNavigate }) => (
   <section className="relative isolate flex min-h-[85vh] items-center overflow-hidden bg-[#071a2d] text-white">
-    <div className="absolute inset-0 bg-[url('/areas/executive-search.webp')] bg-cover bg-center opacity-80" />
-    <div className="absolute inset-0 bg-gradient-to-r from-[#071a2d]/95 via-[#071a2d]/75 to-[#071a2d]/30" />
-    <div className="absolute -right-20 -top-32 h-96 w-96 rounded-full bg-cyan-400/20 blur-[100px]" />
+    <div className="absolute inset-0 bg-[url('/areas/servicios-hero-mobile.webp')] bg-cover bg-center sm:bg-[url('/areas/executive-search.webp')]" />
+    <div className="absolute inset-0 bg-gradient-to-b from-[#071a2d]/35 via-[#071a2d]/45 to-[#071a2d]/65 sm:bg-gradient-to-r sm:from-[#071a2d]/95 sm:via-[#071a2d]/65 sm:to-transparent" />
     <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-6 pb-16 pt-40 sm:px-8 sm:pb-24 sm:pt-48 lg:grid-cols-[1.3fr_.7fr] lg:items-end lg:px-8 lg:pb-28">
       <div>
         <p className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-white/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[.18em] text-cyan-200"><Sparkles className="h-4 w-4" /> Personas. Visión. Futuro.</p>
