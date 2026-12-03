@@ -4,7 +4,7 @@ import { PageRoute } from '../../types';
 
 export const ServicesHero: React.FC<{ onNavigate: (path: PageRoute) => void }> = ({ onNavigate }) => (
   <section className="relative isolate flex min-h-[85vh] items-center overflow-hidden bg-[#071a2d] text-white">
-    <div className="absolute inset-0 bg-[url('/areas/servicios-hero-mobile.webp')] bg-cover bg-center sm:bg-[url('/areas/executive-search.webp')]" />
+    <div className="absolute inset-0 bg-[#071a2d] sm:bg-[url('/areas/executive-search.webp')] sm:bg-cover sm:bg-center" />
     <div className="absolute inset-0 bg-gradient-to-b from-[#071a2d]/35 via-[#071a2d]/45 to-[#071a2d]/65 sm:bg-gradient-to-r sm:from-[#071a2d]/95 sm:via-[#071a2d]/65 sm:to-transparent" />
     <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-6 pb-16 pt-40 sm:px-8 sm:pb-24 sm:pt-48 lg:grid-cols-[1.3fr_.7fr] lg:items-end lg:px-8 lg:pb-28">
       <div>
@@ -16,7 +16,7 @@ export const ServicesHero: React.FC<{ onNavigate: (path: PageRoute) => void }> =
           <a href="#areas-especializacion" className="inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/5 px-6 py-4 text-sm font-bold text-white transition hover:bg-white/15">Explorar servicios <ArrowDown className="h-4 w-4" /></a>
         </div>
       </div>
-      <div className="max-w-sm rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-md lg:ml-auto">
+      <div className="relative isolate max-w-sm overflow-hidden rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-md before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(rgba(7,26,45,0.72),rgba(7,26,45,0.72)),url('/areas/servicios-hero-mobile.webp')] before:bg-cover before:bg-bottom before:content-[''] sm:before:hidden lg:ml-auto">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-200">Una conexión que transforma</p>
         <p className="mt-4 font-heading text-2xl leading-snug text-white">Cada gran historia comienza con las personas correctas.</p>
         <div className="mt-6 h-px bg-gradient-to-r from-cyan-300/70 to-transparent" />
