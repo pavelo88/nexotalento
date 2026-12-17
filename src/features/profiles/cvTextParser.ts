@@ -113,6 +113,8 @@ export function parseCvText(text: string): ParsedCvProfile {
   const lines = linesOf(text);
   const email = text.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u)?.[0] || '';
   const phone = text.match(/(?:\+?\d[\d\s().-]{7,}\d)/u)?.[0]?.replace(/\s+/gu, ' ').trim() || '';
+  const linkedinMatch = text.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[^\s,;)]+/iu)?.[0] || '';
+  const linkedin = linkedinMatch ? (linkedinMatch.startsWith('http') ? linkedinMatch : `https://${linkedinMatch}`) : '';
   const location = lines.find((line) => /\b(?:Quito|Guayaquil|Cuenca|Madrid|Barcelona|Ecuador|España)\b/iu.test(line) && line.length < 80) || '';
   const identity = findName(lines, email);
   const nameLineCount = lines[identity.index + 1] && looksLikeName(lines[identity.index + 1]) ? 2 : 1;
@@ -134,6 +136,11 @@ export function parseCvText(text: string): ParsedCvProfile {
     experience,
     education,
     skills,
-    contact: { email: email || undefined, phone: phone || undefined, location: location || undefined },
+    contact: {
+      email: email || undefined,
+      phone: phone || undefined,
+      location: location || undefined,
+      ...(linkedin ? { linkedin } : {}),
+    },
   };
 }

@@ -9,11 +9,15 @@ export type PageRoute =
   | '/vacantes'
   | '/jobhunting'
   | '/crear-perfil'
+  | '/perfil'
   | '/guia-salarial'
   | '/calculadora-roi'
   | '/agentes-ia'
   | '/admin'
-  | '/blog';
+  | '/blog'
+  | '/privacidad'
+  | '/terminos'
+  | '/reembolsos';
 
 export type AgentType = 'headhunter' | 'evaluator' | 'salary' | 'advisor';
 
@@ -109,12 +113,17 @@ export interface SuccessCase {
 }
 
 export interface CVAnalysisResult {
+  matchScore?: number;
+  summary?: string;
+  areasToImprove?: string[];
+  estimatedSalaryRange?: string;
+  headhunterVerdict?: string;
   candidateName?: string;
-  seniorityLevel: string;
-  fitScore: number;
-  marketSalaryEstimate: string;
+  seniorityLevel?: string;
+  fitScore?: number;
+  marketSalaryEstimate?: string;
   strengths: string[];
-  growthAreas: string[];
-  recommendedRoles: string[];
-  executiveSummary: string;
+  growthAreas?: string[];
+  recommendedRoles?: string[];
+  executiveSummary?: string;
 }

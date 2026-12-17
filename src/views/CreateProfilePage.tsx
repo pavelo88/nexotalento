@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, sendEmailVerification } from 'firebase/auth';
-import { collection, doc, getDocs, getDoc, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   ArrowRight,
@@ -21,6 +21,7 @@ import { AccountSetupCard } from '../components/profile/AccountSetupCard';
 import { MiNexoPortal } from '../components/profile/MiNexoPortal';
 import { ProfileDraftReview } from '../components/profile/ProfileDraftReview';
 import { allowedCvTypes, cvExtension, formatBytes, maxCvBytes, readCvBase64 } from '../features/profiles/profileFileUtils';
+import { normalizeProfileSlug, resolveAvailableSlug } from '../features/profiles/slugUtils';
 import { downloadProfilePdf, type ProfilePdfData } from '../utils/profilePdfGenerator';
 
 type CreationMode = 'choose' | 'manual' | 'upload';
@@ -36,6 +37,7 @@ export const CreateProfilePage: React.FC = () => {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const [mode, setMode] = useState<CreationMode>('choose');
+  const [activeTab, setActiveTab] = useState<'profile' | 'applications'>('profile');
   const [accountReady, setAccountReady] = useState(Boolean(auth.currentUser));
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [isDraggingCv, setIsDraggingCv] = useState(false);
@@ -50,6 +52,10 @@ export const CreateProfilePage: React.FC = () => {
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishStatus, setPublishStatus] = useState<string | null>(null);
   const [emailVerificationPending, setEmailVerificationPending] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const [customSlug, setCustomSlug] = useState('');
+  const [savedPhotoUrl, setSavedPhotoUrl] = useState<string | null>(null);
   const [draft, setDraft] = useState<DraftResult | null>(null);
   const [form, setForm] = useState({
     name: '',
@@ -64,22 +70,32 @@ export const CreateProfilePage: React.FC = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setAccountReady(Boolean(user));
+      setProfileLoaded(false);
       setEmailVerificationPending(Boolean(user && !user.emailVerified));
       if (user?.email) updateForm('email', user.email);
       if (user) {
         getDocs(query(collection(db, 'profiles'), where('ownerUid', '==', user.uid), limit(1))).then((snapshot) => {
-          const existing = snapshot.docs[0]?.data();
+          const saved = snapshot.docs[0];
+          const existing = saved?.data();
+          setProfileLoaded(true);
           if (!existing) return;
+          setSavedSlug(saved.id);
+          setCustomSlug(saved.id);
+          setSavedPhotoUrl(existing.photoUrl || null);
+          setPhotoPreview(existing.photoUrl || null);
           setForm((current) => ({
             ...current,
             name: existing.name || current.name,
             headline: existing.headline || current.headline,
             summary: existing.summary || current.summary,
+            experience: existing.experience?.[0]?.description || '',
+            education: existing.education?.[0]?.details || '',
             skills: Array.isArray(existing.specialties) ? existing.specialties.join(', ') : current.skills,
           }));
           setDraft({ name: existing.name || '', headline: existing.headline || '', summary: existing.summary || '' });
+          setMode('manual');
           setPublishStatus('Recuperamos tu perfil guardado. Puedes editarlo y volver a publicarlo.');
-        }).catch(() => undefined);
+        }).catch(() => setPublishStatus('No pudimos recuperar tu perfil. Inténtalo nuevamente antes de editarlo.'));
       }
     });
     return unsubscribe;
@@ -138,15 +154,33 @@ export const CreateProfilePage: React.FC = () => {
     else if (files[0]) selectCv(files[0]);
   };
 
-  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
+
+  const selectPhotoFile = (file: File | null) => {
+    if (!file || !file.type.startsWith('image/')) return;
     setPhotoFile(file);
-    if (file) setPhotoPreview(URL.createObjectURL(file));
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setPhotoPreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    selectPhotoFile(event.target.files?.[0] ?? null);
+    event.currentTarget.value = '';
+  };
+
+  const handlePhotoDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    setIsDraggingPhoto(false);
+    const file = event.dataTransfer.files?.[0] ?? null;
+    selectPhotoFile(file);
   };
 
   const uploadPhoto = async (): Promise<string | undefined> => {
     const user = auth.currentUser;
-    if (!user || (!photoFile && !photoPreview)) return undefined;
+    if (!user || (!photoFile && (!photoPreview || !photoPreview.startsWith('data:image/')))) return undefined;
     const sourceBlob = photoFile || (photoPreview?.startsWith('data:image/') ? await fetch(photoPreview).then((response) => response.blob()) : null);
     if (!sourceBlob || !sourceBlob.type.startsWith('image/') || sourceBlob.size > 5 * 1024 * 1024) throw new Error('La foto debe ser una imagen de máximo 5 MB.');
     const extension = sourceBlob.type.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
@@ -163,38 +197,57 @@ export const CreateProfilePage: React.FC = () => {
     await uploadBytes(cvRef, cvFile, { contentType: cvFile.type || 'application/octet-stream' });
   };
 
-  const toSlug = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/gu, '').toLowerCase().replace(/[^a-z0-9]+/gu, '-').replace(/^-|-$/gu, '').slice(0, 50);
-
   const publishProfile = async () => {
     const user = auth.currentUser;
     if (!user || !draft || isPublishing) return;
+    if (!profileLoaded) { setPublishStatus('Espera a que se recupere tu perfil o recarga la página antes de publicar.'); return; }
     setIsPublishing(true);
     setPublishStatus(null);
     try {
       await user.reload();
-      const baseSlug = toSlug(draft.name || form.name);
-      if (!baseSlug) throw new Error('Necesitamos un nombre para crear el enlace público.');
-      const baseRef = doc(db, 'profiles', baseSlug);
-      const existing = await getDoc(baseRef);
-      const slug = existing.exists() && existing.data().ownerUid !== user.uid ? `${baseSlug}-${user.uid.slice(0, 6).toLowerCase()}` : baseSlug;
-      if (!auth.currentUser?.emailVerified) throw new Error('Verifica tu correo antes de publicar el perfil.');
-      const [photoUrl] = await Promise.all([uploadPhoto(), uploadSourceCv()]);
-      await setDoc(doc(db, 'profiles', slug), {
-        ownerUid: user.uid,
-        slug,
-        name: draft.name || form.name,
-        headline: draft.headline || form.headline,
-        summary: draft.summary || form.summary,
-        photoUrl: photoUrl || null,
-        specialties: form.skills.split(/[,\n]/u).map((item) => item.trim()).filter(Boolean).slice(0, 12),
-        experience: form.experience ? [{ role: 'Experiencia profesional', description: form.experience }] : [],
-        education: form.education ? [{ title: 'Formación y habilidades', details: form.education }] : [],
-        published: true,
-        updatedAt: serverTimestamp(),
-      }, { merge: true });
-      setPublishStatus(`Perfil publicado: https://${slug}.nexotalentos.com`);
+      const preferred = customSlug || draft.name || form.name;
+      const { slug, error: slugError } = await resolveAvailableSlug(preferred, user.uid, savedSlug);
+      if (slugError || !slug) throw new Error(slugError || 'Necesitamos un nombre válido para tu enlace público.');
+
+      let photoUrl: string | undefined;
+      try {
+        photoUrl = await uploadPhoto();
+      } catch {
+        photoUrl = photoPreview || savedPhotoUrl || undefined;
+      }
+
+      const idToken = await user.getIdToken();
+      const saveRes = await fetch('/api/profile/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          slug,
+          name: draft.name || form.name,
+          headline: draft.headline || form.headline,
+          summary: draft.summary || form.summary,
+          photoUrl: photoUrl || savedPhotoUrl || null,
+          specialties: form.skills.split(/[•,\n]/u).map((item) => item.replace(/^[\s•·\-]+/u, '').trim()).filter(Boolean).slice(0, 12),
+          experience: form.experience ? [{ role: 'Experiencia profesional', description: form.experience }] : [],
+          education: form.education ? [{ title: 'Formación y habilidades', details: form.education }] : [],
+          published: true,
+        }),
+      });
+      const saveJson = await saveRes.json().catch(() => ({}));
+      if (!saveRes.ok) {
+        throw new Error(saveJson.error || 'No se pudo guardar el perfil en el servidor.');
+      }
+
+      setSavedSlug(slug);
+      setCustomSlug(slug);
+      if (saveJson.photoUrl || photoUrl) setSavedPhotoUrl(saveJson.photoUrl || photoUrl);
+      const baseOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://www.nexotalento.com';
+      setPublishStatus(`Perfil publicado: ${baseOrigin}/${slug}`);
     } catch (error) {
-      setPublishStatus(error instanceof Error ? error.message : 'No se pudo publicar el perfil. Revisa los archivos e inténtalo de nuevo.');
+      const msg = error instanceof Error ? error.message : '';
+      setPublishStatus(msg || 'No se pudo publicar el perfil. Revisa los archivos e inténtalo de nuevo.');
     } finally {
       setIsPublishing(false);
     }
@@ -210,15 +263,27 @@ export const CreateProfilePage: React.FC = () => {
       await sendEmailVerification(user, settings);
       setPublishStatus(`Correo de verificación reenviado a ${user.email || 'tu correo'}. Revisa también Spam o Promociones.`);
     } catch {
-      setPublishStatus('Firebase no pudo reenviar el correo. Revisa la configuración de correo del proyecto o inténtalo más tarde.');
+      setPublishStatus('No pudimos reenviar el correo. Inténtalo nuevamente más tarde.');
     }
   };
 
   const refreshVerification = async () => {
     const user = auth.currentUser;
     if (!user) return;
-    await user.reload();
-    const verified = Boolean(auth.currentUser?.emailVerified);
+    try {
+      await user.reload();
+    } catch {
+      /* Ignorar DB_TIMEOUT transitorio de IndexedDB y verificar en Firestore */
+    }
+    let verified = Boolean(auth.currentUser?.emailVerified);
+    if (!verified) {
+      const { getDoc } = await import('firebase/firestore');
+      const userSnap = await getDoc(doc(db, 'users', user.uid)).catch(() => null);
+      const userData = userSnap?.data();
+      if (userData?.emailVerified === true || userData?.status === 'verified' || userData?.status === 'active') {
+        verified = true;
+      }
+    }
     setEmailVerificationPending(!verified);
     setPublishStatus(verified ? 'Correo verificado. Ya puedes publicar tu perfil.' : 'Aún no aparece la verificación. Revisa Spam o Promociones y vuelve a intentarlo.');
   };
@@ -324,11 +389,57 @@ export const CreateProfilePage: React.FC = () => {
         skills: current.skills || (typeof result.skills === 'string' ? result.skills : ''),
       }));
       const draftName = sourceFile && analyzedName ? analyzedName : name || analyzedName;
+      const nameParts = draftName.trim().split(/\s+/);
+      const shortSlug = nameParts.length >= 3
+        ? normalizeProfileSlug(`${nameParts[0]}_${nameParts[2]}`)
+        : normalizeProfileSlug(draftName);
+      const targetSlug = customSlug || savedSlug || shortSlug;
+      setCustomSlug(targetSlug);
       setDraft({
         name: draftName,
         headline: form.headline || generatedHeadline || 'Profesional en desarrollo',
         summary: generatedSummary,
       });
+
+      // Auto-guardar borrador en Firebase inmediatamente al pulsar "Preparar mi perfil"
+      const currentUser = auth.currentUser;
+      if (currentUser && targetSlug) {
+        currentUser.getIdToken().then((idToken) =>
+          fetch('/api/profile/save', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${idToken}`,
+            },
+            body: JSON.stringify({
+              slug: targetSlug,
+              name: draftName,
+              headline: form.headline || generatedHeadline || 'Profesional en desarrollo',
+              summary: generatedSummary,
+              photoUrl: extractedPhoto || photoPreview || savedPhotoUrl || null,
+              specialties: (form.skills || (typeof result.skills === 'string' ? result.skills : ''))
+                .split(/[•,\n]/u)
+                .map((item: string) => item.replace(/^[\s•·\-]+/u, '').trim())
+                .filter(Boolean)
+                .slice(0, 12),
+              experience: (form.experience || (typeof result.experience === 'string' ? result.experience : ''))
+                ? [{ role: 'Experiencia profesional', description: form.experience || result.experience }]
+                : [],
+              education: (form.education || (typeof result.education === 'string' ? result.education : ''))
+                ? [{ title: 'Formación y habilidades', details: form.education || result.education }]
+                : [],
+              published: false,
+            }),
+          })
+            .then((res) => {
+              if (res.ok) {
+                setSavedSlug(targetSlug);
+                setPublishStatus('Borrador guardado automáticamente en Firebase. Cuando quieras, pulsa "Publicar en Nexo".');
+              }
+            })
+            .catch(() => {})
+        ).catch(() => {});
+      }
     } catch (error) {
       setGenerationError(error instanceof DOMException && error.name === 'TimeoutError'
         ? 'El análisis tardó demasiado. Vuelve a intentarlo.'
@@ -380,18 +491,17 @@ export const CreateProfilePage: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen pt-28 pb-20 ${isDark ? 'bg-[radial-gradient(circle_at_15%_5%,rgba(0,229,201,0.12),transparent_32%),#06080B] text-white' : 'bg-[radial-gradient(circle_at_12%_8%,rgba(34,211,238,0.16),transparent_30%),radial-gradient(circle_at_88%_38%,rgba(129,140,248,0.13),transparent_34%),#F8FAFC] text-slate-900'}`}>
-      <MiNexoPortal isDark={isDark} muted={muted} surface={surface} />
+    <div className={`min-h-screen pt-24 pb-12 ${isDark ? 'bg-[#061224] text-[#F1F6FA]' : 'bg-[#FAF8F4] text-[#0B1F3A]'}`}>
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center mb-10">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-500 text-xs font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#009E97]/10 border border-[#009E97]/25 text-[#007A74] dark:text-[#7CE8E1] text-xs font-bold uppercase tracking-wider">
             <WandSparkles className="w-3.5 h-3.5" /> Nexo Talento Studio
           </span>
-          <h1 className="mt-5 text-4xl sm:text-5xl font-black font-heading tracking-tight">
-            Convierte tu trayectoria en un perfil que se puede compartir
+          <h1 className="mt-4 text-3xl sm:text-5xl font-serif font-bold tracking-tight">
+            {savedSlug ? 'Edita tu perfil profesional' : 'Convierte tu trayectoria en un perfil profesional'}
           </h1>
-          <p className={`mt-4 text-base sm:text-lg leading-relaxed ${muted}`}>
-            Carga tu CV o completa tus datos. La IA ordena la información y prepara tu sitio personal y tu PDF profesional.
+          <p className={`mt-3 text-base sm:text-lg leading-relaxed ${muted}`}>
+            Carga tu CV o completa tus datos para generar tu sitio personal en Nexo y tu PDF listo para compartir.
           </p>
         </div>
 
@@ -491,17 +601,42 @@ export const CreateProfilePage: React.FC = () => {
               {draft && <a href="#borrador-perfil" className={`block text-sm font-bold underline ${muted}`}>Borrador listo. Ir a la revisión</a>}
             </div>
 
-            <aside className={`rounded-3xl border ${surface} p-6 shadow-xl space-y-5 lg:sticky lg:top-28`}>
+            <aside
+              onDragOver={(e) => { e.preventDefault(); setIsDraggingPhoto(true); }}
+              onDragLeave={() => setIsDraggingPhoto(false)}
+              onDrop={handlePhotoDrop}
+              className={`rounded-3xl border ${isDraggingPhoto ? 'border-[#009E97] ring-2 ring-[#009E97]/30' : ''} ${surface} p-6 shadow-xl space-y-5 lg:sticky lg:top-28 transition-all`}
+            >
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-cyan-500">Paso 2 de 3</p>
                 <h2 className="mt-1 text-lg font-extrabold">Tu foto profesional</h2>
-                <p className={`mt-2 text-xs leading-relaxed ${muted}`}>Se usará en tu sitio y en el PDF. Puedes cambiarla antes de publicar.</p>
+                <p className={`mt-2 text-xs leading-relaxed ${muted}`}>Arrastra tu foto aquí o haz clic para subirla. Se usará en tu sitio y en el PDF.</p>
               </div>
               <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="hidden" />
               <div className="flex justify-center">
-                {photoPreview ? <div className="relative"><img src={photoPreview} alt="Vista previa de la foto profesional" className="w-36 h-36 rounded-3xl object-cover border-4 border-cyan-500/50" /><button type="button" onClick={removePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-slate-950 text-white border border-white/20" aria-label="Quitar foto"><X className="w-3.5 h-3.5" /></button></div> : <div className={`w-36 h-36 rounded-3xl border-2 border-dashed ${isDark ? 'border-slate-700 bg-slate-950' : 'border-slate-300 bg-slate-50'} flex items-center justify-center`}><ImagePlus className="w-8 h-8 text-slate-400" /></div>}
+                {photoPreview ? (
+                  <div className="relative">
+                    <img src={photoPreview} alt="Vista previa de la foto profesional" className="w-36 h-36 rounded-3xl object-cover border-4 border-cyan-500/50" />
+                    <button type="button" onClick={removePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-slate-950 text-white border border-white/20 cursor-pointer" aria-label="Quitar foto"><X className="w-3.5 h-3.5" /></button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className={`w-36 h-36 rounded-3xl border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
+                      isDraggingPhoto
+                        ? 'border-[#009E97] bg-[#009E97]/10'
+                        : isDark
+                          ? 'border-slate-700 bg-slate-950 hover:border-cyan-500'
+                          : 'border-slate-300 bg-slate-50 hover:border-cyan-500'
+                    }`}
+                  >
+                    <ImagePlus className="w-8 h-8 text-slate-400" />
+                    <span className="text-[10px] font-semibold text-slate-400">Arrastra o clic</span>
+                  </button>
+                )}
               </div>
-              <button type="button" onClick={() => photoInputRef.current?.click()} className={`w-full rounded-xl border py-3 text-sm font-bold flex items-center justify-center gap-2 ${isDark ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-50'}`}><FileImage className="w-4 h-4 text-cyan-500" /> {photoFile ? 'Cambiar foto' : 'Cargar foto'}</button>
+              <button type="button" onClick={() => photoInputRef.current?.click()} className={`w-full rounded-xl border py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer ${isDark ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-50'}`}><FileImage className="w-4 h-4 text-cyan-500" /> {photoFile ? 'Cambiar foto' : 'Cargar foto'}</button>
               <div className={`pt-4 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'} space-y-2`}>
                 <p className="text-xs font-bold">Después podrás:</p>
                 {['Elegir una plantilla', 'Revisar el texto generado', 'Publicar tu perfil y descargar el PDF'].map((item) => <p key={item} className={`text-xs flex items-start gap-2 ${muted}`}><CheckCircle2 className="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5" />{item}</p>)}
@@ -510,7 +645,7 @@ export const CreateProfilePage: React.FC = () => {
           </form>
         )}
 
-        {draft && <ProfileDraftReview draft={draft} photoPreview={photoPreview} isDark={isDark} surface={surface} muted={muted} isGeneratingPdf={isGeneratingPdf} isPublishing={isPublishing} pdfStatus={pdfStatus} publishStatus={publishStatus} emailVerificationPending={emailVerificationPending} onDownloadPdf={handlePdfDownload} onPublish={publishProfile} onResendVerification={resendVerification} onRefreshVerification={refreshVerification} />}
+        {draft && <ProfileDraftReview draft={draft} photoPreview={photoPreview} customSlug={customSlug} onChangeCustomSlug={(value) => setCustomSlug(normalizeProfileSlug(value))} isDark={isDark} surface={surface} muted={muted} isGeneratingPdf={isGeneratingPdf} isPublishing={isPublishing} pdfStatus={pdfStatus} publishStatus={publishStatus} emailVerificationPending={emailVerificationPending} onDownloadPdf={handlePdfDownload} onPublish={publishProfile} onResendVerification={resendVerification} onRefreshVerification={refreshVerification} />}
       </section>
     </div>
   );

@@ -76,7 +76,7 @@ service firebase.storage {
     }
 
     function isImageType() {
-      return request.resource.contentType.matches('image/.*');
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
     }
 
     // =========================================================================
@@ -101,9 +101,9 @@ service firebase.storage {
     match /users/{userId}/public-profile/{fileName} {
       allow read: if true;
 
-      // Subida por el usuario dueño (imágenes o CV en PDF/Word < 10MB)
+      // Subida por el usuario dueño (imágenes JPEG/PNG/WebP < 5MB)
       allow write: if isOwner(userId) &&
-                   request.resource.size < 10 * 1024 * 1024 &&
+                   request.resource.size < 5 * 1024 * 1024 &&
                    isImageType();
 
       // Eliminación reservada al dueño o administrador
@@ -115,7 +115,7 @@ service firebase.storage {
       allow read, delete: if isOwner(userId) || isAdmin();
       allow write: if isOwner(userId) &&
                    request.resource.size < 10 * 1024 * 1024 &&
-                   isDocType();
+                   (isDocType() || isImageType());
     }
 
     // =========================================================================

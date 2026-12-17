@@ -459,6 +459,29 @@ const ROUTES: RouteMetadata[] = [
     ]
   },
   {
+    path: '/nombre_recluta',
+    title: 'Camila Mendoza | Portal de Reclutador · Nexo Talento',
+    description: 'Ejemplo oficial de portal de reclutador nexotalento.com/nombre_recluta con vacantes activas, postulación en 1 clic y evaluación de CV con IA.',
+    h1: 'Camila Mendoza · Senior Talent Partner y Portal de Vacantes',
+    h2: 'Ejemplo oficial de micrositio público nexotalento.com/nombre_recluta',
+    summaryText: 'Portal público de reclutamiento con vacantes activas, postulación directa en un clic, análisis de currículum con inteligencia artificial y transparencia en cada etapa del proceso.',
+    closingText: 'Crea tu propio enlace personalizado en Nexo Talento o habla con un consultor senior.',
+    h3s: [
+      {
+        title: 'Vacantes Activas con Postulación Directa',
+        desc: 'Explora posiciones abiertas con rango salarial claro y postúlate en menos de un minuto.',
+        linkText: 'Ver Todas las Vacantes',
+        linkHref: '/vacantes'
+      },
+      {
+        title: 'Crea tu Propio Enlace Personalizado',
+        desc: 'Publica tu perfil profesional o micrositio de reclutador bajo nexotalento.com.',
+        linkText: 'Crear Mi Perfil',
+        linkHref: '/crear-perfil'
+      }
+    ]
+  },
+  {
     path: '/admin',
     title: 'Panel de Control | Nexo Talentos',
     description: 'Panel de administración interno para gestión de contenidos, vacantes y prospectos.',

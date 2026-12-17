@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowDown, BriefcaseBusiness, CheckCircle2, Sparkles } from 'lucide-react';
 import { PageRoute } from '../../types';
+import { HeroAmbientBackground } from '../motion/HeroAmbientBackground';
 
 interface VacancyCampaignHeroProps {
   onNavigate: (path: PageRoute) => void;
@@ -12,9 +13,8 @@ export const VacancyCampaignHero: React.FC<VacancyCampaignHeroProps> = ({ onNavi
   };
 
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-cyan-300/25 bg-gradient-to-br from-slate-950 via-[#0d2941] to-slate-950 px-6 py-10 text-white shadow-2xl shadow-cyan-950/30 sm:px-10 sm:py-14 lg:px-14">
-      <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-cyan-400/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[2rem] border border-cyan-300/25 bg-gradient-to-br from-[#061224] via-[#0B2239] to-[#061224] px-6 py-10 text-white shadow-2xl shadow-cyan-950/30 sm:px-10 sm:py-14 lg:px-14">
+      <HeroAmbientBackground variant="navy" />
 
       <div className="relative grid items-end gap-8 lg:grid-cols-[1.25fr_0.75fr]">
         <div>

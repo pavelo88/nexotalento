@@ -1,53 +1,51 @@
 import React from 'react';
-import { Building2, ShieldCheck } from 'lucide-react';
+
+const trustedCompanies = [
+  { name: 'Baterías Ecuador', logoFile: '/logos/baterias_ecuador.webp' },
+  { name: 'Takoo', logoFile: '/logos/takoo.webp' },
+  { name: 'All Technology CS', logoFile: '/logos/alltechnologycs.webp' },
+  { name: 'Fast Line', logoFile: '/logos/fast_line.webp' },
+  { name: 'Assis', logoFile: '/logos/assis.webp' },
+  { name: 'UpConta', logoFile: '/logos/upconta.webp' },
+  { name: 'Vita Alimentos', logoFile: '/logos/vita.webp' },
+  { name: 'EBF Cargo', logoFile: '/logos/ebf_cargo.webp' },
+  { name: 'Global Ecuador', logoFile: '/logos/global_ecuador.webp' },
+  { name: 'Gravity', logoFile: '/logos/gravity.webp' },
+  { name: 'Intellcard', logoFile: '/logos/intellcard.webp' },
+  { name: 'Limon Flowers', logoFile: '/logos/limon.webp' },
+];
 
 export const BragBar: React.FC = () => {
-  const trustedCompanies = [
-    { name: 'Baterías Ecuador', sector: 'Industria & Automotriz', logoFile: '/logos/baterias_ecuador.webp' },
-    { name: 'Takoo', sector: 'Tecnología & E-commerce', logoFile: '/logos/takoo.webp' },
-    { name: 'All Technology CS', sector: 'Inteligencia Artificial & Tech', logoFile: '/logos/alltechnologycs.webp' },
-    { name: 'Fast Line', sector: 'Logística & Transporte', logoFile: '/logos/fast_line.webp' },
-    { name: 'Assis', sector: 'Asistencia & Servicios', logoFile: '/logos/assis.webp' },
-    { name: 'UpConta', sector: 'Fintech & Contabilidad', logoFile: '/logos/upconta.webp' },
-    { name: 'Vita Alimentos', sector: 'Consumo Masivo & Lácteos', logoFile: '/logos/vita.webp' },
-    { name: 'EBF Cargo', sector: 'Logística & Carga Internacional', logoFile: '/logos/ebf_cargo.webp' },
-    { name: 'Global Ecuador', sector: 'Comercio Exterior & Logística', logoFile: '/logos/global_ecuador.webp' },
-    { name: 'Gravity', sector: 'Innovación & Software', logoFile: '/logos/gravity.webp' },
-    { name: 'Intellcard', sector: 'Tecnología & Pagos Digitales', logoFile: '/logos/intellcard.webp' },
-    { name: 'Limon Flowers', sector: 'Agroindustria & Exportación', logoFile: '/logos/limon.webp' }
-  ];
-
   return (
-    <section id="marcas-confianza" className="py-6 sm:py-8 relative bg-white text-slate-900 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Corporate Trust Title & Compliance Badge */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-cyan-600" />
-            <span className="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-700">
-              Equipos y empresas con los que hemos trabajado
-            </span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Procesos confidenciales y acompañamiento cercano</span>
-          </div>
-        </div>
+    <section
+      id="marcas-confianza"
+      aria-label="Empresas que confían en Nexo Talento"
+      className="border-y border-zinc-200/80 bg-white py-8 text-zinc-900"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
+          Empresas que confían en Nexo Talento
+        </p>
       </div>
 
-      <div className="relative w-full overflow-hidden bg-white py-2">
-        {/* Animated Marquee Strip (Slow Pace) */}
-        <div className="animate-infinite-carousel flex items-center gap-8 sm:gap-12 py-2 opacity-95 hover:opacity-100 transition-opacity duration-700 carousel-duration-60s">
+      <div className="relative mt-5 w-full overflow-hidden bg-white">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent" aria-hidden="true" />
+
+        <div className="animate-infinite-carousel carousel-duration-60s flex items-center gap-10 py-1.5">
           {[...trustedCompanies, ...trustedCompanies].map((company, index) => (
             <div
-              key={index}
-              className="shrink-0 flex items-center justify-center px-4 py-2 transition-all duration-300 hover:scale-105 select-none min-w-[170px] sm:min-w-[210px]"
-              title={`${company.name} · ${company.sector}`}
+              key={`${company.name}-${index}`}
+              className="flex h-12 min-w-[140px] shrink-0 items-center justify-center px-3 transition-transform duration-200 hover:scale-105"
+              title={company.name}
             >
               <img
                 src={company.logoFile}
                 alt={company.name}
-                className="brand-logo-contrast h-12 sm:h-14 w-auto max-w-[190px] sm:max-w-[230px] object-contain mix-blend-multiply"
+                width={150}
+                height={44}
+                loading="lazy"
+                className="max-h-10 w-auto max-w-[145px] object-contain mix-blend-multiply"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).classList.add('hidden');
                 }}

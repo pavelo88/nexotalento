@@ -103,7 +103,7 @@ export const ContactoPage: React.FC<ContactoPageProps> = ({
   };
 
   return (
-    <div className={`pt-36 sm:pt-40 pb-24 relative overflow-hidden min-h-screen transition-colors duration-300 ${
+    <div className={`pt-28 sm:pt-32 pb-10 relative overflow-hidden transition-colors duration-300 ${
       theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
     }`}>
       {/* Background ambient lighting */}

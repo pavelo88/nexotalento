@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { Check, Cookie, ShieldCheck, X } from 'lucide-react';
+import { Cookie } from 'lucide-react';
 import { trackEvent, trackOperationalEvent } from '../../lib/tracking';
 
 const CONSENT_KEY = 'nexo-analytics-consent';
@@ -15,7 +17,10 @@ function loadAnalyticsTags() {
 
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-  window.gtag = (...args: any[]) => window.dataLayer?.push(args);
+  window.gtag = function () {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
+  };
   window.gtag('js', new Date());
   window.gtag('config', GA4_ID, { anonymize_ip: true });
 
@@ -61,19 +66,36 @@ export function AnalyticsConsent() {
   if (choice !== 'unknown') return null;
 
   return (
-    <section className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-2xl rounded-2xl border border-cyan-400/30 bg-slate-950/95 p-4 text-slate-100 shadow-2xl backdrop-blur-xl sm:bottom-5 sm:p-5" aria-label="Preferencias de medición">
-      <div className="flex gap-3">
-        <div className="mt-0.5 rounded-xl bg-cyan-400/15 p-2 text-cyan-300"><Cookie className="h-5 w-5" /></div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold">¿Nos ayudas a mejorar Nexo Talento?</p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">Registramos de forma anónima el volumen de visitas y acciones de contacto para operar el sitio. Con tu permiso activamos además Google Analytics y etiquetas publicitarias. No enviamos tus datos de contacto a Analytics.</p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={reject} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-600 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"><X className="h-3.5 w-3.5" />Rechazar</button>
-            <button type="button" onClick={accept} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-cyan-300"><Check className="h-3.5 w-3.5" />Aceptar medición</button>
-          </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[10px] text-slate-400"><ShieldCheck className="h-3 w-3" />Puedes seguir navegando aunque rechaces la medición.</p>
+    <aside
+      aria-label="Preferencias de cookies y medición"
+      className="fixed inset-x-0 bottom-0 z-[100] border-t border-zinc-200/90 bg-white/95 px-4 py-3 text-zinc-900 shadow-[0_-8px_30px_rgba(10,10,12,0.06)] backdrop-blur-xl dark:border-[#94C5DC]/15 dark:bg-[#0B1C34]/95 dark:text-[#F1F6FA]"
+    >
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:px-2 lg:px-4">
+        <div className="flex items-start gap-2.5 sm:items-center">
+          <Cookie className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 sm:mt-0" />
+          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <strong className="font-semibold text-[#0B1F3A] dark:text-white">Cookies y medición:</strong>{' '}
+            usamos métricas anónimas para mejorar Nexo Talento. Con tu permiso activamos Google Analytics; nunca enviamos tus datos de contacto.
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+          <button
+            type="button"
+            onClick={reject}
+            className="rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 active:scale-95 dark:border-white/[0.1] dark:bg-[#102542] dark:text-zinc-300 dark:hover:bg-white/[0.08] cursor-pointer"
+          >
+            Rechazar
+          </button>
+          <button
+            type="button"
+            onClick={accept}
+            className="nexo-primary-button rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer"
+          >
+            Aceptar
+          </button>
         </div>
       </div>
-    </section>
+    </aside>
   );
 }

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { User } from 'firebase/auth';
 import { JobPosition } from '../types';
-import { loginCandidate, registerCandidate, submitCandidateApplication, validateCv } from '../features/candidates/application';
+import { submitCandidateApplication, validateCv } from '../features/candidates/application';
 import { auth } from '../lib/firebase';
 import { 
   X, 
@@ -31,16 +30,13 @@ export const JobApplicationModal: React.FC<JobApplicationModalProps> = ({
   
   // Application Form Inputs
   const [candidateName, setCandidateName] = useState('');
-  const [candidateEmail, setCandidateEmail] = useState('');
+
   const [candidatePhone, setCandidatePhone] = useState('');
   const [candidateLinkedin, setCandidateLinkedin] = useState('');
   const [cvFileName, setCvFileName] = useState<string | null>(null);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [desiredSalary, setDesiredSalary] = useState('');
   const [availability, setAvailability] = useState('Inmediata');
-  const [candidatePassword, setCandidatePassword] = useState('');
-  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
-  const [candidateUser, setCandidateUser] = useState<User | null>(null);
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -53,8 +49,6 @@ export const JobApplicationModal: React.FC<JobApplicationModalProps> = ({
     setIsSuccess(false);
     setCvFileName(null);
     setCvFile(null);
-    setCandidatePassword('');
-    setCandidateUser(null);
     setConsent(false);
     setError('');
   };
@@ -85,17 +79,23 @@ export const JobApplicationModal: React.FC<JobApplicationModalProps> = ({
     );
   }
 
+  const candidateEmail = auth.currentUser.email || '';
+
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cvFile || !consent) { setError('Selecciona un CV válido y acepta el consentimiento para continuar.'); return; }
     setIsSubmitting(true); setError('');
     try {
-      const user = candidateUser || (authMode === 'register' ? await registerCandidate(candidateEmail, candidatePassword) : await loginCandidate(candidateEmail, candidatePassword));
+      const user = auth.currentUser;
+      if (!user) throw new Error('Inicia sesión para enviar tu postulación.');
+      await user.reload();
       if (!user.emailVerified) throw new Error('Verifica tu email antes de enviar la postulación y luego inicia sesión nuevamente.');
-      setCandidateUser(user);
       await submitCandidateApplication({ user, file: cvFile, name: candidateName, phone: candidatePhone, linkedin: candidateLinkedin, desiredSalary, availability, jobId: job.id, jobTitle: job.title });
       setIsSuccess(true);
-    } catch (submitError) { setError(submitError instanceof Error ? submitError.message : 'No fue posible enviar la postulación.'); }
+    } catch (submitError) {
+      const message = submitError instanceof Error ? submitError.message : '';
+      setError(message.startsWith('Verifica tu email') || message.startsWith('Ya enviaste') || message.startsWith('Inicia sesión') ? message : 'No fue posible enviar la postulación. Inténtalo nuevamente.');
+    }
     finally { setIsSubmitting(false); }
   };
 
@@ -187,7 +187,7 @@ export const JobApplicationModal: React.FC<JobApplicationModalProps> = ({
                         aria-label="Email de Contacto del Candidato"
                         data-webmcp-field="candidate-email"
                         value={candidateEmail}
-                        onChange={(e) => setCandidateEmail(e.target.value)}
+                        readOnly
                         className={`w-full py-2.5 px-3.5 text-xs rounded-xl border ${
                           theme === 'dark' ? 'bg-slate-950 text-slate-100 border-slate-800 focus:border-emerald-500' : 'bg-white text-slate-900 border-slate-200'
                         }`}
@@ -410,12 +410,7 @@ export const JobApplicationModal: React.FC<JobApplicationModalProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Cuenta segura del candidato</label>
-                    <div className="flex gap-2 text-[11px] font-bold">
-                      <button type="button" onClick={() => setAuthMode('register')} className={authMode === 'register' ? 'text-emerald-400' : 'text-slate-400'}>Crear cuenta</button>
-                      <button type="button" onClick={() => setAuthMode('login')} className={authMode === 'login' ? 'text-emerald-400' : 'text-slate-400'}>Ya tengo cuenta</button>
-                    </div>
-                    <input type="password" required minLength={8} placeholder="Contraseña (mínimo 8 caracteres)" value={candidatePassword} onChange={(e) => setCandidatePassword(e.target.value)} className={`w-full py-2.5 px-3.5 text-xs rounded-xl border ${theme === 'dark' ? 'bg-slate-950 text-slate-100 border-slate-800' : 'bg-white text-slate-900 border-slate-200'}`} />
+                    <p className="text-xs text-slate-400">Postularás con tu cuenta: {auth.currentUser.email}</p>
                     <label className="flex gap-2 items-start text-[11px] text-slate-400">
                       <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-emerald-500" />
                       <span>Acepto el tratamiento de mis datos y CV para esta postulación, según la política de privacidad. *</span>

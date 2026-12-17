@@ -2,337 +2,89 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================================
+   NEXO TALENTO · BRAND-HARMONIZED DESIGN SYSTEM (DERIVED FROM NT LOGO)
+   Logo N: #0B1F3A (Midnight Navy) · Logo T: #009E97 (Nexo Teal)
+   ============================================================================ */
 :root {
-  --nexo-navy: #082041;
-  --nexo-teal: #00A9A3;
-  --nexo-neutral: #F2F7F7;
-  --nexo-gray: #5B6775;
+  color-scheme: light;
+  --nexo-bg: #f4f7f9;
+  --nexo-surface: #eaf1f4;
+  --nexo-surface-elevated: #ffffff;
+  --nexo-ink: #0b1f3a;
+  --nexo-ink-soft: #425466;
+  --nexo-border: rgba(11, 31, 58, 0.1);
+  --nexo-accent: #009e97;
+  --nexo-accent-hover: #00857f;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  --nexo-bg: #061224;
+  --nexo-surface: #0b1c34;
+  --nexo-surface-elevated: #102542;
+  --nexo-ink: #f1f6fa;
+  --nexo-ink-soft: #9bb0c7;
+  --nexo-border: rgba(148, 197, 220, 0.12);
+  --nexo-accent: #14c6bd;
+  --nexo-accent-hover: #2dd4cb;
 }
 
 @layer base {
   html {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    scroll-padding-top: 5.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--nexo-bg);
+    color: var(--nexo-ink);
   }
 }
 
-/* ==========================================================================
-   SISTEMA DE TRANSICIONES Y FÍSICAS DE RESORTE (APPLE STYLE / GPU OPTIMIZED)
-   ========================================================================== */
+.font-display,
+.font-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  letter-spacing: -0.025em;
+}
 
-/* Habilitar la View Transitions API para Navegación Fluida */
+/* ============================================================================
+   VIEW TRANSITIONS & FLUID MOTION
+   ============================================================================ */
 @view-transition {
   navigation: auto;
 }
 
-/* Transiciones de raíz con curvas de desaceleración orgánicas */
 ::view-transition-old(root) {
-  animation: 320ms cubic-bezier(0.4, 0, 0.2, 1) both fade-out-subtle;
+  animation: 180ms var(--ease-out) both fade-out-subtle;
 }
 
 ::view-transition-new(root) {
-  animation: 420ms cubic-bezier(0.25, 1, 0.5, 1) both slide-from-bottom-spring;
+  animation: 260ms var(--ease-out) both fade-in-subtle;
 }
 
-/* Keyframes optimizados exclusivamente para GPU (transform y opacity) */
 @keyframes fade-out-subtle {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.995); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
-@keyframes slide-from-bottom-spring {
-  from {
-    transform: translateY(14px) scale(0.995);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+@keyframes fade-in-subtle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes spring-bounce-subtle {
-  0% { transform: scale(0.95); opacity: 0; }
-  60% { transform: scale(1.02); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes subtle-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.04); }
-}
-
-/* Accesibilidad: Respeto estricto de reduce-motion */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-    view-transition-name: none !important;
-  }
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-.font-display {
-  font-family: 'Inter', sans-serif;
-}
-
-/* Fuente fallback ajustada micrométricamente para garantizar CLS = 0.000 */
-@font-face {
-  font-family: 'Playfair Display Fallback';
-  src: local('Georgia'), local('Times New Roman');
-  size-adjust: 104%;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-.font-heading {
-  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif;
-}
-
-/* Curvas de Bézier Estilo Apple */
-.ease-spring {
-  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.ease-spring-snappy {
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ease-apple-smooth {
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Clases de interacción táctil y física */
-.btn-spring-press {
-  transition: transform 300ms cubic-bezier(0.25, 1, 0.5, 1), box-shadow 300ms cubic-bezier(0.25, 1, 0.5, 1), background-color 200ms ease;
-  will-change: transform;
-}
-
-.btn-spring-press:hover {
-  transform: translateY(-2px) scale(1.015);
-}
-
-.btn-spring-press:active {
-  transform: translateY(1px) scale(0.975);
-}
-
-.card-spring-hover {
-  transition: transform 400ms cubic-bezier(0.25, 1, 0.5, 1), border-color 300ms ease, box-shadow 400ms cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.2)) !important;
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: 0 12px 36px rgba(31, 41, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-}
-
-.dark .card-spring-hover {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.3)) !important;
-  box-shadow: 0 12px 36px rgba(2, 8, 23, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.card-spring-hover:hover {
-  transform: translateY(-4px) scale(1.008);
-}
-
-/* El navy se reserva para el hero de portada y bloques explícitamente oscuros.
-   En modo claro, las tarjetas deben ser superficies claras y legibles. */
-.glass-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(241, 248, 250, 0.9)) !important;
-  border-color: rgba(148, 163, 184, 0.3);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.dark .glass-card {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.28)) !important;
-  border-color: rgba(148, 163, 184, 0.22);
-  box-shadow: 0 20px 55px rgba(2, 8, 23, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Excepción intencional: las tarjetas del hero de la portada siempre viven
-   sobre una fotografía oscura y conservan su acabado navy. */
-#inicio .glass-card {
-  background: linear-gradient(135deg, rgba(8, 32, 65, 0.88), rgba(10, 24, 38, 0.74)) !important;
-  border-color: rgba(103, 232, 249, 0.24);
-  box-shadow: 0 20px 55px rgba(8, 32, 65, 0.28), inset 0 1px 0 rgba(125, 211, 252, 0.16);
-}
-
-.brand-logo-contrast {
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 2px 5px rgba(15, 23, 42, 0.32));
-}
-
-/* Micro-animaciones de entrada */
-.animate-spring-in {
-  animation: spring-bounce-subtle 500ms cubic-bezier(0.25, 1, 0.5, 1) both;
-}
-
-.animate-subtle-float {
-  animation: subtle-float 6s ease-in-out infinite;
-}
-
-/* Custom scrollbar refinado */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-/* Glassmorphism de precisión */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-panel-light {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(226, 232, 240, 0.85);
-}
-
-.glass-glow-cyan {
-  box-shadow: 0 10px 40px -10px rgba(6, 182, 212, 0.28);
-}
-
-.glass-glow-emerald {
-  box-shadow: 0 10px 40px -10px rgba(16, 185, 129, 0.28);
-}
-
-.glass-glow-blue {
-  box-shadow: 0 10px 40px -10px rgba(59, 130, 246, 0.28);
-}
-
-/* Carrusel Infinito para Móviles */
-@keyframes infinite-carousel-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-infinite-carousel {
-  display: flex;
-  width: max-content;
-  animation: infinite-carousel-left 32s linear infinite;
-  will-change: transform;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-}
-
-.animate-infinite-carousel > * {
-  content-visibility: auto;
-  contain-intrinsic-size: 100px 40px;
-}
-
-.animate-infinite-carousel:hover,
-.animate-infinite-carousel:active,
-.carousel-paused {
-  animation-play-state: paused;
-}
-
-.carousel-duration-60s {
-  animation-duration: 60s;
-}
-
-.carousel-duration-45s {
-  animation-duration: 45s;
-}
-
-/* Optimización agresiva de renderizado para secciones debajo del pliegue (0 JS cost) */
-/* ELIMINADO PARA CORREGIR EL SALTO DE SCROLL EN MÓVILES
-.content-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 650px;
-}
-*/
-
-/* ==========================================================================
-   SISTEMA DE SCROLL REVEAL NATIVO (GPU OPTIMIZED / 60FPS / 0 RUNTIME OVERHEAD)
-   ========================================================================== */
-.reveal-on-scroll {
-  opacity: 1;
-  transform: none;
-}
-
-.reveal-on-scroll.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.reveal-on-scroll .reveal-stagger {
-  opacity: 1;
-  transform: none;
-  transition: transform 220ms ease, box-shadow 220ms ease;
-}
-
-.reveal-on-scroll.is-revealed .reveal-stagger {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-on-scroll,
-  .reveal-on-scroll .reveal-stagger {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* ==========================================================================
-   MÁSCARA DE MUESCA APPLE DOCK DUAL-ARC (MOBILE ACTION BAR)
-   ========================================================================== */
-.ios-notch-mask {
-  -webkit-mask-image: radial-gradient(circle at 50% 0, transparent 35px, #000 36px);
-  mask-image: radial-gradient(circle at 50% 0, transparent 35px, #000 36px);
-}
-/* ============================================================================
-   NEXO 2026 / SISTEMA VISUAL DE PORTADA
-   ============================================================================ */
-:root {
-  color-scheme: light;
-  --nexo-ink: #0a162b;
-  --nexo-ink-soft: #526176;
-  --nexo-mint: #42e3d0;
-  --nexo-blue: #4c8dff;
-  --nexo-surface: #f6f9fc;
-}
-
-html {
-  scroll-padding-top: 5.5rem;
-}
-
-body {
-  background: var(--nexo-surface);
-  color: var(--nexo-ink);
+.animate-fadeIn {
+  animation: fadeIn 180ms var(--ease-out) both;
 }
 
 button,
@@ -349,251 +101,207 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 [role='button']:focus-visible {
-  outline: 3px solid rgba(66, 227, 208, 0.8);
-  outline-offset: 3px;
+  outline: 2px solid var(--nexo-accent);
+  outline-offset: 2px;
 }
 
-.nexo-home-shell {
-  background-image:
-    radial-gradient(circle at 7% 20%, rgba(66, 227, 208, 0.08), transparent 28rem),
-    radial-gradient(circle at 95% 53%, rgba(76, 141, 255, 0.07), transparent 32rem);
+.btn-spring-press {
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
 }
 
-.nexo-hero-stage {
-  isolation: isolate;
-  background:
-    radial-gradient(circle at 76% 22%, rgba(65, 227, 208, 0.14), transparent 26rem),
-    linear-gradient(135deg, #071827 0%, #0b2a40 56%, #06131e 100%);
+.btn-spring-press:active {
+  transform: scale(0.97);
 }
 
-.nexo-hero-stage::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  content: '';
-  background: linear-gradient(180deg, rgba(3, 10, 18, 0.04) 0%, rgba(3, 10, 18, 0.16) 58%, #061521 100%);
+/* ============================================================================
+   BRAND-HARMONIZED SURFACES (MIDNIGHT NAVY + TEAL)
+   ============================================================================ */
+.card-spring-hover,
+.glass-card {
+  background: #ffffff;
+  border-color: rgba(11, 31, 58, 0.1);
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.04), 0 10px 26px -14px rgba(11, 31, 58, 0.1);
+  transition: transform 220ms var(--ease-out), border-color 180ms ease, box-shadow 220ms var(--ease-out);
 }
 
-.nexo-hero-stage > .relative {
-  z-index: 2;
+.dark .card-spring-hover,
+.dark .glass-card {
+  background: #0b1c34;
+  border-color: rgba(148, 197, 220, 0.12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 36px -18px rgba(2, 8, 20, 0.72);
 }
 
-.nexo-hero {
-  min-height: 44rem;
-}
-
-.nexo-hero-grid {
-  background-image:
-    linear-gradient(rgba(145, 236, 225, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(145, 236, 225, 0.045) 1px, transparent 1px);
-  background-size: 4.5rem 4.5rem;
-  mask-image: linear-gradient(to bottom, black, transparent 88%);
-  opacity: 0.7;
-}
-
-.nexo-hero-glow {
-  border-radius: 999px;
-  filter: blur(80px);
-  opacity: 0.48;
-}
-
-.nexo-hero-glow-one {
-  top: 4rem;
-  right: 15%;
-  width: 20rem;
-  height: 20rem;
-  background: rgba(0, 196, 179, 0.18);
-}
-
-.nexo-hero-glow-two {
-  bottom: 8rem;
-  left: 20%;
-  width: 17rem;
-  height: 17rem;
-  background: rgba(216, 196, 156, 0.08);
-}
-
-.nexo-eyebrow {
-  border: 1px solid rgba(107, 237, 221, 0.22);
-  background: rgba(25, 89, 108, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 35px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(16px);
-}
-
-.nexo-gradient-text {
-  background: linear-gradient(100deg, #ffffff 8%, #8debd7 66%, #e3d3af 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.nexo-showcase-photo {
-  filter: saturate(0.96) contrast(1.03) brightness(0.94);
-}
-
-.nexo-primary-button,
-.nexo-search-button {
-  background: linear-gradient(105deg, #56efda 0%, #2bc4d3 52%, #78a8ff 100%);
-  box-shadow: 0 16px 32px rgba(27, 199, 198, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.48);
-  transition: transform 250ms cubic-bezier(0.25, 1, 0.5, 1), box-shadow 250ms ease, filter 250ms ease;
-}
-
-.nexo-primary-button:hover,
-.nexo-search-button:hover {
-  filter: saturate(1.12) brightness(1.04);
-  box-shadow: 0 20px 40px rgba(27, 199, 198, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+.card-spring-hover:hover {
   transform: translateY(-2px);
+  border-color: rgba(0, 158, 151, 0.35);
 }
 
-.nexo-primary-button:active,
-.nexo-search-button:active {
-  transform: translateY(1px) scale(0.985);
+.dark .card-spring-hover:hover {
+  border-color: rgba(20, 198, 189, 0.32);
 }
 
-.nexo-secondary-button {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  transition: transform 250ms ease, border-color 250ms ease, background-color 250ms ease;
+.glass-panel {
+  background: rgba(11, 28, 52, 0.88);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(148, 197, 220, 0.14);
 }
 
-.nexo-secondary-button:hover {
-  border-color: rgba(121, 243, 221, 0.5);
-  background: rgba(121, 243, 221, 0.12);
-  transform: translateY(-2px);
-}
-
-.nexo-showcase-card {
-  animation: nexo-card-float 7s ease-in-out infinite;
-}
-
-.nexo-hero-copy,
-.nexo-hero-visual,
-.nexo-path-card-enter {
-  opacity: 0;
-  animation-fill-mode: both;
-}
-
-.nexo-hero-copy {
-  animation: nexo-hero-copy-in 720ms cubic-bezier(0.23, 1, 0.32, 1) 90ms both;
-}
-
-.nexo-hero-visual {
-  animation: nexo-hero-visual-in 720ms cubic-bezier(0.23, 1, 0.32, 1) 10ms both;
-}
-
-.nexo-path-card-enter {
-  animation-name: nexo-path-card-in;
-  animation-duration: 620ms;
-  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.nexo-path-card-enter-one { animation-delay: 40ms; }
-.nexo-path-card-enter-two { animation-delay: 100ms; }
-
-.nexo-hero-orbit {
-  position: absolute;
-  border: 1px solid rgba(125, 211, 252, 0.16);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.nexo-hero-orbit-one {
-  top: 7%;
-  right: -9%;
-  width: 20rem;
-  height: 20rem;
-}
-
-.nexo-hero-orbit-two {
-  right: 15%;
-  bottom: 4%;
-  width: 9rem;
-  height: 9rem;
-  border-color: rgba(66, 227, 208, 0.2);
-}
-
-.nexo-floating-note {
-  animation: nexo-note-float 6s ease-in-out 1s infinite;
-}
-
-.nexo-search-shell:focus-within {
-  border-color: rgba(66, 227, 208, 0.48);
-  box-shadow: 0 22px 50px rgba(2, 16, 36, 0.35), 0 0 0 4px rgba(66, 227, 208, 0.08);
+.glass-panel-light {
+  background: rgba(244, 247, 249, 0.88);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(11, 31, 58, 0.1);
 }
 
 .nexo-section-kicker {
-  color: #0b9e9a;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
+  color: var(--nexo-accent);
 }
 
-.nexo-navbar {
-  will-change: background-color, backdrop-filter, box-shadow;
+/* Primary & Secondary Brand Buttons */
+.nexo-primary-button {
+  background: #0b1f3a;
+  color: #f4f7f9;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.nexo-theme-toggle {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+.nexo-primary-button:hover {
+  background: #133158;
 }
 
-.nexo-mobile-drawer {
-  box-shadow: 0 22px 45px rgba(2, 8, 23, 0.34);
-  backdrop-filter: blur(24px);
+.nexo-primary-button:active {
+  transform: scale(0.97);
 }
 
-@keyframes nexo-card-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+.dark .nexo-primary-button {
+  background: #14c6bd;
+  color: #061224;
 }
 
-@keyframes nexo-hero-copy-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(3px); }
-  to { opacity: 1; transform: translate3d(0, -3px, 0); filter: blur(0); }
+.dark .nexo-primary-button:hover {
+  background: #2dd4cb;
 }
 
-@keyframes nexo-hero-visual-in {
-  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.985); filter: blur(2px); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+.nexo-secondary-button {
+  background: #ffffff;
+  color: #0b1f3a;
+  border: 1px solid rgba(11, 31, 58, 0.15);
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
 }
 
-@keyframes nexo-path-card-in {
-  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.nexo-secondary-button:hover {
+  background: #eaf1f4;
+  border-color: rgba(0, 158, 151, 0.35);
 }
 
-@keyframes nexo-note-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+.nexo-secondary-button:active {
+  transform: scale(0.97);
 }
 
-@media (max-width: 640px) {
-  .nexo-hero {
-    min-height: auto;
-  }
+.dark .nexo-secondary-button {
+  background: #0b1c34;
+  color: #f1f6fa;
+  border: 1px solid rgba(148, 197, 220, 0.18);
+}
 
-  .nexo-hero-grid {
-    background-size: 3rem 3rem;
-    opacity: 0.45;
-  }
+.dark .nexo-secondary-button:hover {
+  background: #102542;
+  border-color: rgba(20, 198, 189, 0.38);
+}
 
-  .nexo-showcase-card {
-    animation: none;
-  }
+/* ============================================================================
+   INFINITE MARQUEE, SPOTLIGHT & SCROLLBAR
+   ============================================================================ */
+@keyframes infinite-carousel-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-infinite-carousel {
+  display: flex;
+  width: max-content;
+  animation: infinite-carousel-left 42s linear infinite;
+  will-change: transform;
+}
+
+.animate-infinite-carousel:hover,
+.carousel-paused {
+  animation-play-state: paused;
+}
+
+.carousel-duration-60s {
+  animation-duration: 55s;
+}
+
+.nexo-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.nexo-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(0, 158, 151, 0.11),
+    transparent 68%
+  );
+  z-index: 1;
+}
+
+.dark .nexo-spotlight::before {
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(20, 198, 189, 0.15),
+    transparent 68%
+  );
+}
+
+.nexo-spotlight:hover::before {
+  opacity: 1;
+}
+
+.ios-notch-mask {
+  -webkit-mask-image: radial-gradient(circle at 50% 0, transparent 35px, #000 36px);
+  mask-image: radial-gradient(circle at 50% 0, transparent 35px, #000 36px);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 31, 58, 0.25);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 197, 220, 0.25);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nexo-hero-copy,
-  .nexo-hero-visual,
-  .nexo-path-card-enter,
-  .nexo-showcase-card,
-  .nexo-floating-note {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    filter: none;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

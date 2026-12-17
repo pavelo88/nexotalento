@@ -42,14 +42,12 @@ User-agent: YouBot
 User-agent: Meta-ExternalAgent
 User-agent: FacebookBot
 User-agent: Amazonbot
-User-agent: Bytespider
-User-agent: CCBot
 User-agent: PhindBot
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
+Disallow: /perfil
 Disallow: /private/
 
 # 2) Clonadores / scrapers de fuerza bruta bloqueados
@@ -67,6 +65,8 @@ User-agent: Scrapy
 User-agent: MJ12bot
 User-agent: Zao
 User-agent: Cyotek WebCopy
+User-agent: Bytespider
+User-agent: CCBot
 Disallow: /
 
 # 3) Resto de agentes
@@ -74,7 +74,7 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
+Disallow: /perfil
 Disallow: /private/
 
 Sitemap: https://www.nexotalento.com/sitemap.xml

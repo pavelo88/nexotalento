@@ -300,7 +300,7 @@ export const TestimoniosPage: React.FC<TestimoniosPageProps> = ({
                 </div>
 
                 <button
-                  onClick={() => onNavigate('/solicitar-talento')}
+                  onClick={() => onNavigate('/contacto')}
                   className={`px-4 py-2 text-xs font-bold rounded-xl border shrink-0 transition-colors flex items-center gap-1 btn-spring-press ${
                     theme === 'dark'
                       ? 'bg-slate-800 hover:bg-slate-700 text-white border-slate-700'
@@ -347,7 +347,7 @@ export const TestimoniosPage: React.FC<TestimoniosPageProps> = ({
             </a>
 
             <button
-              onClick={() => onNavigate('/solicitar-talento')}
+              onClick={() => onNavigate('/contacto')}
               className="px-5 py-3 bg-gradient-to-r from-[#00A9A3] to-blue-600 hover:from-[#00918C] hover:to-blue-500 text-white font-extrabold text-xs rounded-xl flex items-center gap-2 shadow-lg btn-spring-press"
             >
               <span>Hablar con un Socio Consultor</span>

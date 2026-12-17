@@ -1,19 +1,22 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowRight,
-  Building2,
+  Check,
   CheckCircle2,
-  Clock3,
-  Globe2,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  UsersRound,
-  Zap,
+  PlayCircle,
+  UserRound,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PageRoute } from '../types';
 import { trackEvent } from '../lib/tracking';
-import { HeroGeometricShapes } from './motion/HeroGeometricShapes';
+import {
+  MagneticButton,
+  MetallicSweep,
+  ParallaxMediaFrame,
+  SectionReveal,
+  TextReveal,
+} from './motion/NexoMotionPrimitives';
+import { HeroAmbientBackground } from './motion/HeroAmbientBackground';
 
 interface HeroProps {
   onOpenAIAgent?: (type?: 'headhunter' | 'evaluator' | 'salary' | 'advisor') => void;
@@ -21,226 +24,207 @@ interface HeroProps {
   onNavigate?: (path: PageRoute) => void;
 }
 
-const frequentSearches = ['Jefe de Marketing', 'Asistente Contable', 'Carga Internacional', 'Ventas B2B Tech'];
+const VALIDATED_SHORTLIST = [
+  { id: 1, title: 'Candidato 1:', role: 'Dir. General (Validado)', initials: 'CG' },
+  { id: 2, title: 'Candidato 2:', role: 'Dir. Financiera (Validado)', initials: 'DF' },
+  { id: 3, title: 'Candidato 3:', role: 'Dir. Operaciones (Validado)', initials: 'DO' },
+];
 
 export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const prefersReduced = useReducedMotion();
 
   const navigateTo = (path: PageRoute, eventName: string) => {
     trackEvent({ eventName, category: 'Funnel', label: path });
     onNavigate?.(path);
   };
 
-  const handleSearchSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    trackEvent({
-      eventName: 'hero_search',
-      category: 'Engagement',
-      label: searchQuery.trim() || 'all_jobs',
-    });
-    onNavigate?.('/vacantes');
-  };
-
-  const handleCardKeyDown = (event: React.KeyboardEvent, path: PageRoute, eventName: string) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      navigateTo(path, eventName);
-    }
-  };
-
   return (
     <section
       id="inicio"
-      className="nexo-hero relative isolate overflow-hidden pt-24 pb-8 text-stone-100 sm:pt-32 sm:pb-12 lg:pt-32 lg:pb-14"
+      className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F4] via-[#F7F5F0] to-[#F4F7F9] pb-16 pt-28 text-[#0B1F3A] transition-colors duration-200 dark:bg-gradient-to-b dark:from-[#08172B] dark:via-[#061224] dark:to-[#061224] dark:text-[#F1F6FA] sm:pb-24 sm:pt-32"
     >
-      <HeroGeometricShapes />
-      <div className="nexo-hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="nexo-hero-glow nexo-hero-glow-one pointer-events-none absolute" aria-hidden="true" />
-      <div className="nexo-hero-glow nexo-hero-glow-two pointer-events-none absolute" aria-hidden="true" />
+      <HeroAmbientBackground variant="editorial" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
-          <div className="nexo-hero-copy max-w-3xl">
-            <div className="nexo-eyebrow mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-100 sm:text-xs">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300" />
-              </span>
-              Selección de talento para empresas
-              <span className="hidden h-4 w-px bg-white/20 sm:block" />
-              <span className="hidden normal-case tracking-normal text-cyan-200 sm:inline">España · Latinoamérica</span>
-            </div>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
+          {/* Columna Izquierda: Editorial de Lujo */}
+          <div className="max-w-xl">
+            <SectionReveal delay={0}>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#009E97]/25 bg-[#E7F4F2]/90 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#007A74] shadow-xs dark:border-[#14C6BD]/30 dark:bg-[#0B253A]/85 dark:text-[#7CE8E1]">
+                <span className="h-2 w-2 rounded-full bg-[#009E97] dark:bg-[#14C6BD]" />
+                <span>Executive Search · Atención Personalizada · España y LATAM</span>
+              </div>
+            </SectionReveal>
 
-            <h1 className="max-w-4xl font-heading text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.75rem]">
-              El talento que mueve tu negocio
-              <span className="nexo-gradient-text mt-2 block">empieza aquí.</span>
+            <h1 className="mt-6 font-serif text-4xl font-bold leading-[1.06] tracking-[-0.025em] text-[#0B1F3A] dark:text-[#F7F4EE] sm:text-5xl lg:text-[3.75rem]">
+              <TextReveal variant="directional-word" delay={0}>
+                Conectamos el liderazgo que transforma tu empresa.
+              </TextReveal>
             </h1>
 
-            <p className="mt-4 max-w-2xl text-base leading-8 text-stone-300 sm:text-lg">
-              Conectamos empresas con profesionales que encajan de verdad: por experiencia, contexto y ambición. Un proceso de selección claro, humano y diseñado alrededor de tu próximo reto.
-            </p>
+            <SectionReveal delay={0.06}>
+              <p className="mt-6 max-w-lg text-base leading-7 text-[#3B4C63] dark:text-[#B9CADB] sm:text-[1.05rem]">
+                Executive Search de alta precisión. Un consultor senior especializado evalúa a cada candidato en persona y te entrega una terna de directivos validada en 18 días, con garantía de hasta 6 meses.
+              </p>
+            </SectionReveal>
 
-            <div className="nexo-hero-actions mt-6 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => navigateTo('/contacto', 'hero_seek_talent_click')}
-                className="nexo-primary-button group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold text-slate-950 sm:px-5"
-              >
-                <Building2 className="h-4 w-4" />
-                Necesito contratar talento
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('/vacantes', 'hero_seek_job_click')}
-                className="nexo-secondary-button group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-bold text-white sm:px-5"
-              >
-                <UsersRound className="h-4 w-4 text-cyan-300" />
-                Estoy buscando empleo
-                <ArrowRight className="h-4 w-4 text-cyan-300 transition-transform group-hover:translate-x-1" />
-              </button>
-            </div>
+            <SectionReveal delay={0.1}>
+              <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+                <MagneticButton>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('/contacto', 'hero_seek_talent_click')}
+                    className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-[#007A74] px-6 text-sm font-semibold text-white shadow-lg shadow-[#007A74]/20 transition-all hover:bg-[#006661] active:scale-95 dark:bg-[#14C6BD] dark:text-[#061224] dark:shadow-none dark:hover:bg-[#2AD4CB] sm:w-auto cursor-pointer"
+                  >
+                    <MetallicSweep />
+                    <span className="relative z-10">Encontrar talento ejecutivo</span>
+                    <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </button>
+                </MagneticButton>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-stone-300">
-              <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-cyan-300" />Briefing consultivo</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" />Confidencialidad de principio a fin</span>
-              <span className="inline-flex items-center gap-2"><Globe2 className="h-4 w-4 text-sky-300" />Cobertura España · Latam</span>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('/seleccion-de-personal', 'hero_methodology_click')}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#0B1F3A]/15 bg-white/90 px-6 text-sm font-semibold text-[#0B1F3A] shadow-xs transition-all hover:border-[#0B1F3A]/30 hover:bg-white active:scale-95 dark:border-white/15 dark:bg-white/5 dark:text-[#F1F6FA] dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <PlayCircle className="h-4 w-4 text-[#007A74] dark:text-[#14C6BD]" />
+                  <span>Conocer metodología</span>
+                </button>
+              </div>
+            </SectionReveal>
+
+            <SectionReveal delay={0.14}>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-[#47586E] dark:text-[#9BB0C7]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-[#009E97] dark:text-[#14C6BD]" />
+                  Terna validada en 18 días
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-[#009E97] dark:text-[#14C6BD]" />
+                  Garantía de 3 a 6 meses
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-[#009E97] dark:text-[#14C6BD]" />
+                  Evaluación presencial y rigurosa
+                </span>
+              </div>
+            </SectionReveal>
           </div>
 
-          <div className="nexo-hero-visual relative mx-auto w-full max-w-[34rem] lg:mx-0 lg:ml-auto">
-            <div className="nexo-hero-orbit nexo-hero-orbit-one" aria-hidden="true" />
-            <div className="nexo-hero-orbit nexo-hero-orbit-two" aria-hidden="true" />
-            <div className="nexo-showcase-card relative overflow-hidden rounded-[2rem] border border-cyan-100/80 bg-transparent p-1 shadow-[0_0_0_1px_rgba(125,211,252,0.28),0_24px_70px_rgba(2,16,36,0.28)]">
-              <div className="relative min-h-[27rem] overflow-hidden rounded-[1.75rem] border border-white/25 bg-slate-900">
-                <div
-                  className="nexo-showcase-photo absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: 'url(/areas/executive-search.webp)' }}
-                  aria-hidden="true"
+          {/* Columna Derecha: Fotografía Editorial + Tarjetas Flotantes Glass */}
+          <SectionReveal delay={0.05} className="relative lg:pl-6">
+            <div className="relative overflow-hidden rounded-[2rem] border border-[#0B1F3A]/10 bg-[#0B1F3A] shadow-2xl shadow-[#0B1F3A]/15 dark:border-white/10 dark:shadow-black/60">
+              <ParallaxMediaFrame className="h-[24rem] w-full sm:h-[29rem]">
+                <img
+                  src="/areas/executive-search.webp"
+                  alt="Mesa directiva y consultor senior de Nexo Talento en evaluación presencial"
+                  width={960}
+                  height={720}
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/10 to-black/80" aria-hidden="true" />
+              </ParallaxMediaFrame>
+              <div
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061224]/85 via-[#061224]/15 to-transparent"
+                aria-hidden="true"
+              />
 
-                <div className="relative flex min-h-[27rem] flex-col justify-between p-5 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-100">
-                      <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-                      Nexo Talent Desk
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.9)]" />
-                      Disponible
-                    </span>
-                  </div>
+              {/* Tarjeta superior izquierda: Consultor Senior Asignado */}
+              <motion.div
+                animate={prefersReduced ? undefined : { y: [0, -4, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute left-4 top-4 rounded-2xl border border-white/70 bg-white/90 px-4 py-2.5 text-[#0B1F3A] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#0B1C34]/90 dark:text-white"
+              >
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span>Consultor Senior Asignado</span>
+                </div>
+                <p className="mt-0.5 pl-4 text-[11px] font-medium text-[#47586E] dark:text-[#9BB0C7]">
+                  Javier Menéndez · Socio Director
+                </p>
+              </motion.div>
 
-                  <div>
-                    <p className="max-w-xs font-heading text-3xl leading-tight text-white sm:text-4xl">
-                      Una búsqueda bien planteada cambia el resultado.
+              {/* Tarjeta superior derecha: Terna en 18 días 100% */}
+              <motion.div
+                animate={prefersReduced ? undefined : { y: [0, 4, 0] }}
+                transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute right-4 top-4 hidden rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-center text-[#0B1F3A] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#0B1C34]/90 dark:text-white sm:block"
+              >
+                <p className="text-[11px] font-bold">Terna en 18 días</p>
+                <div className="relative mx-auto mt-1.5 flex h-12 w-12 items-center justify-center">
+                  <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" strokeWidth="4" className="opacity-15" />
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="19"
+                      fill="none"
+                      stroke="#009E97"
+                      strokeWidth="4"
+                      strokeDasharray="119.4"
+                      strokeDashoffset="0"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span className="absolute text-[11px] font-extrabold">100%</span>
+                </div>
+              </motion.div>
+
+              {/* Tarjeta inferior derecha: 98% retención */}
+              <div className="absolute bottom-24 right-4 hidden rounded-2xl border border-white/70 bg-white/90 px-4 py-2.5 text-[#0B1F3A] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#0B1C34]/90 dark:text-white sm:block">
+                <p className="text-xs font-bold">98% de retención de talento</p>
+                <p className="text-[11px] text-[#47586E] dark:text-[#9BB0C7]">Garantía extendida</p>
+              </div>
+
+              {/* Franja inferior: Portal público en vivo */}
+              <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-[#0B1F3A]/85 px-4 py-3 text-white backdrop-blur-xl">
+                <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-emerald-300">
+                      Portal público de reclutamiento en vivo:
                     </p>
-                    <p className="mt-4 max-w-sm text-sm leading-6 text-slate-300">
-                      Del briefing al shortlist, ordenamos cada decisión para que puedas avanzar con seguridad.
+                    <p className="truncate font-heading text-sm font-bold text-white">
+                      nexotalento.com/nombre_recluta
                     </p>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-slate-950/65 p-2 backdrop-blur-md sm:grid-cols-3">
-                    <div className="order-2 rounded-xl bg-white/[0.06] p-2.5 sm:order-none sm:p-3">
-                      <div className="flex items-center justify-center gap-2 sm:justify-start">
-                        <Clock3 className="h-4 w-4 shrink-0 text-cyan-300" />
-                        <p className="font-heading text-xl font-semibold text-white">18</p>
-                      </div>
-                      <p className="mt-1 text-[10px] leading-4 text-slate-400">días para la terna</p>
-                    </div>
-                    <div className="order-3 rounded-xl bg-white/[0.06] p-2.5 sm:order-none sm:p-3">
-                      <div className="flex items-center justify-center gap-2 sm:justify-start">
-                        <Zap className="h-4 w-4 shrink-0 text-amber-300" />
-                        <p className="font-heading text-xl font-semibold text-white">3–6</p>
-                      </div>
-                      <p className="mt-1 text-[10px] leading-4 text-slate-400">meses de garantía</p>
-                    </div>
-                    <div className="order-1 col-span-2 rounded-xl bg-cyan-300/[0.08] p-2.5 text-center sm:order-none sm:col-span-1 sm:p-3 sm:text-left">
-                      <div className="flex items-center justify-center gap-2 sm:justify-start">
-                        <Globe2 className="h-4 w-4 shrink-0 text-sky-300" />
-                        <p className="whitespace-nowrap font-heading text-base font-semibold tracking-tight text-white">ES · LATAM</p>
-                      </div>
-                      <p className="mt-1 text-[10px] leading-4 text-slate-400">cobertura de búsqueda</p>
-                    </div>
-                  </div>
+                  <a
+                    href="/nombre_recluta"
+                    className="inline-flex shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-white hover:text-[#0B1F3A] active:scale-95"
+                  >
+                    Ver demo en vivo
+                  </a>
                 </div>
               </div>
             </div>
 
-          </div>
-        </div>
-
-        <div className="mt-14 grid gap-4 md:grid-cols-2">
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => navigateTo('/contacto', 'hero_seek_talent_card_click')}
-            onKeyDown={(event) => handleCardKeyDown(event, '/contacto', 'hero_seek_talent_card_click')}
-            className="nexo-path-card nexo-path-card-enter nexo-path-card-enter-one group rounded-3xl border border-cyan-300/20 bg-cyan-300/[0.07] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-200/45 hover:bg-cyan-300/[0.11] sm:p-6"
-            aria-label="Ir al formulario para contratar talento"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-300/15 text-cyan-200"><Building2 className="h-5 w-5" /></span>
-              <ArrowRight className="h-5 w-5 text-cyan-200 transition-transform group-hover:translate-x-1" />
-            </div>
-            <p className="mt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-200">Para empresas</p>
-            <h2 className="mt-2 font-heading text-2xl text-white sm:text-3xl">Necesito contratar talento</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Comparte el reto y te ayudamos a convertirlo en un proceso de selección claro y accionable.</p>
-          </div>
-
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => navigateTo('/vacantes', 'hero_seek_job_card_click')}
-            onKeyDown={(event) => handleCardKeyDown(event, '/vacantes', 'hero_seek_job_card_click')}
-            className="nexo-path-card nexo-path-card-enter nexo-path-card-enter-two group rounded-3xl border border-sky-200/15 bg-sky-200/[0.06] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-sky-200/40 hover:bg-sky-200/[0.1] sm:p-6"
-            aria-label="Ir a las vacantes activas"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-300/15 text-sky-200"><UsersRound className="h-5 w-5" /></span>
-              <ArrowRight className="h-5 w-5 text-sky-200 transition-transform group-hover:translate-x-1" />
-            </div>
-            <p className="mt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-sky-200">Para profesionales</p>
-            <h2 className="mt-2 font-heading text-2xl text-white sm:text-3xl">Quiero encontrar mi próximo reto</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Explora vacantes activas, conoce el contexto y postúlate con un perfil que te represente.</p>
-          </div>
-        </div>
-
-        <div className="mt-8">
-          <form onSubmit={handleSearchSubmit} className="nexo-search-shell mx-auto flex max-w-4xl flex-col gap-2 rounded-2xl border border-white/10 bg-slate-950/55 p-2 shadow-2xl shadow-slate-950/25 backdrop-blur-xl sm:flex-row sm:items-center">
-            <div className="relative flex min-h-12 flex-1 items-center">
-              <Search className="pointer-events-none absolute left-4 h-4 w-4 text-slate-500" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Busca por cargo, área o ciudad…"
-                aria-label="Buscar vacantes por cargo, área o ciudad"
-                className="w-full bg-transparent pl-11 pr-4 text-sm text-white outline-none placeholder:text-slate-500"
-              />
-            </div>
-            <button type="submit" className="nexo-search-button inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold text-slate-950">
-              Explorar vacantes <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <span className="px-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Quizá buscas</span>
-            {frequentSearches.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => {
-                  setSearchQuery(tag);
-                  trackEvent({ eventName: 'hero_search_suggestion', category: 'Engagement', label: tag });
-                  onNavigate?.('/vacantes');
-                }}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-cyan-200"
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
+            {/* Tarjeta flotante Terna Validada sobresaliendo a la izquierda */}
+            <motion.div
+              animate={prefersReduced ? undefined : { y: [0, -5, 0] }}
+              transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+              className="mt-4 rounded-2xl border border-[#0B1F3A]/10 bg-white/95 p-4 text-[#0B1F3A] shadow-xl shadow-[#0B1F3A]/12 backdrop-blur-xl dark:border-white/15 dark:bg-[#0B1C34]/95 dark:text-white lg:absolute lg:-left-6 lg:top-1/2 lg:mt-0 lg:w-64 lg:-translate-y-1/2"
+            >
+              <p className="text-xs font-extrabold tracking-tight">Terna Validada</p>
+              <div className="mt-2.5 space-y-2">
+                {VALIDATED_SHORTLIST.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#0B1F3A]/8 bg-[#F7F9FB] px-2.5 py-2 dark:border-white/10 dark:bg-white/5"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B1F3A]/10 text-[10px] font-bold text-[#0B1F3A] dark:bg-[#14C6BD]/20 dark:text-[#7CE8E1]">
+                        <UserRound className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-[11px] font-bold leading-tight">{item.title}</p>
+                        <p className="truncate text-[10px] text-[#47586E] dark:text-[#9BB0C7]">{item.role}</p>
+                      </div>
+                    </div>
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </SectionReveal>
         </div>
       </div>
     </section>

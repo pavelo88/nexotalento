@@ -120,7 +120,7 @@ Formación: Doble Grado ADE y Finanzas (CUNEF) + Certificación CFA Nivel II.`
   const handleCopySummary = () => {
     if (!result) return;
     const text = `Diagnóstico de Talento Nexo Talento:
-Score de Encaje: ${result.matchScore}/100
+Score de Encaje: ${(result.matchScore ?? 0)}/100
 Rango Salarial Estimado: ${result.estimatedSalaryRange}
 Veredicto: ${result.headhunterVerdict}
 Resumen: ${result.summary}`;
@@ -294,9 +294,9 @@ Resumen: ${result.summary}`;
                 <div className="flex items-center gap-2 bg-slate-900 border border-slate-700 px-4 py-2 rounded-xl">
                   <span className="text-xs text-slate-400">Score de Encaje:</span>
                   <span className={`text-xl font-extrabold ${
-                    result.matchScore >= 80 ? 'text-emerald-400' : 'text-cyan-400'
+                    (result.matchScore ?? 0) >= 80 ? 'text-emerald-400' : 'text-cyan-400'
                   }`}>
-                    {result.matchScore}%
+                    {(result.matchScore ?? 0)}%
                   </span>
                 </div>
               </div>
@@ -334,7 +334,7 @@ Resumen: ${result.summary}`;
                     Recomendaciones para Destacar
                   </p>
                   <ul className="space-y-1.5 text-xs text-slate-300">
-                    {result.areasToImprove.map((ai, i) => (
+                    {(result.areasToImprove ?? []).map((ai, i) => (
                       <li key={i} className="flex items-start gap-1.5">
                         <span className="text-amber-400 font-bold">•</span>
                         <span>{ai}</span>

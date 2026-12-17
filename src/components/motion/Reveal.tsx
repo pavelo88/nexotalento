@@ -10,10 +10,10 @@ interface RevealProps {
 }
 
 /**
- * Entrada y salida ligadas al scroll: los bloques vuelven a ocultarse al
- * abandonar el viewport, y empiezan un 15% antes para que no aparezcan tarde.
+ * Entrada suave y rápida al hacer scroll (estilo Carrocerías).
+ * Siempre once: true para evitar que las secciones queden ocultas o tarden en aparecer.
  */
-export const Reveal: React.FC<RevealProps> = ({ children, className, delay = 0, y = 18, exitOnScroll = true }) => {
+export const Reveal: React.FC<RevealProps> = ({ children, className, delay = 0, y = 14 }) => {
   const reducedMotion = useReducedMotion();
 
   return (
@@ -21,8 +21,8 @@ export const Reveal: React.FC<RevealProps> = ({ children, className, delay = 0, 
       className={className}
       initial={reducedMotion ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: !exitOnScroll, amount: 0.01, margin: '0px 0px -17.5% 0px' }}
-      transition={{ duration: 0.48, delay, ease: [0.23, 1, 0.32, 1] }}
+      viewport={{ once: true, amount: 0.02, margin: '0px 0px 0px 0px' }}
+      transition={{ duration: 0.3, delay: Math.min(delay, 0.15), ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

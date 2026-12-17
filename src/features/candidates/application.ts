@@ -57,7 +57,6 @@ export async function submitCandidateApplication(input: { user: { uid: string; e
       policyVersion: '2026-v1',
       securityVersion: 2,
       updatedAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
     }, { merge: true });
     await setDoc(applicationRef, {
       candidateUid: input.user.uid,

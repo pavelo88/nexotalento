@@ -21,6 +21,7 @@ const ContactoPage = lazy(() => import('./pages/ContactoPage').then(m => ({ defa
 const VacantesPage = lazy(() => import('./pages/VacantesPage').then(m => ({ default: m.VacantesPage })));
 const JobhuntingPage = lazy(() => import('./pages/JobhuntingPage').then(m => ({ default: m.JobhuntingPage })));
 const CreateProfilePage = lazy(() => import('./pages/CreateProfilePage').then(m => ({ default: m.CreateProfilePage })));
+const MyProfilePage = lazy(() => import('./pages/MyProfilePage').then(m => ({ default: m.MyProfilePage })));
 const GuiaSalarialPage = lazy(() => import('./pages/GuiaSalarialPage').then(m => ({ default: m.GuiaSalarialPage })));
 const CalculadoraRoiPage = lazy(() => import('./pages/CalculadoraRoiPage').then(m => ({ default: m.CalculadoraRoiPage })));
 const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.BlogPage })));
@@ -54,6 +55,7 @@ function AppContent() {
   useEffect(() => {
     setPublicProfileSlug(getPublicProfileSlug());
     const syncRouteWithLocation = () => {
+      setPublicProfileSlug(getPublicProfileSlug());
       const fullPath = window.location.pathname;
       const [pathname] = fullPath.split('#');
       
@@ -83,6 +85,7 @@ function AppContent() {
         '/vacantes',
         '/jobhunting',
         '/crear-perfil',
+        '/perfil',
         '/guia-salarial',
         '/calculadora-roi',
         '/admin',
@@ -139,7 +142,7 @@ function AppContent() {
         canonical.rel = 'canonical';
         document.head.appendChild(canonical);
       }
-      const cleanPath = currentPath === '/' ? '' : currentPath;
+      const cleanPath = publicProfileSlug ? `/${publicProfileSlug}` : currentPath === '/' ? '' : currentPath;
         canonical.setAttribute('href', `https://www.nexotalento.com${cleanPath}`);    } catch {
       // Ignorar en entornos sin DOM
     }
@@ -293,6 +296,7 @@ function AppContent() {
               )}
 
               {currentPath === '/crear-perfil' && <CreateProfilePage />}
+              {currentPath === '/perfil' && <MyProfilePage onNavigate={handleNavigate} />}
 
               {currentPath === '/guia-salarial' && (
                 <GuiaSalarialPage

@@ -1,5 +1,5 @@
 import { FieldValue, type DocumentData, type QueryDocumentSnapshot } from "firebase-admin/firestore";
-import { getFirebaseAdminFirestore } from "./firebase-admin.js";
+import { getFirebaseAdminFirestore } from "./firebase-admin";
 
 export interface LeadInput {
   name: string;
@@ -45,6 +45,8 @@ export interface AdminApplication {
   availability: string;
   status: string;
   hasCv: boolean;
+  cvStoragePath: string | null;
+  cvName: string | null;
 }
 
 function asText(value: unknown, fallback = ""): string {
@@ -95,6 +97,8 @@ function toAdminApplication(snapshot: QueryDocumentSnapshot<DocumentData>): Admi
     availability: asText(application.availability),
     status: asText(application.status, "received"),
     hasCv: Boolean(application.cv?.storagePath),
+    cvStoragePath: typeof application.cv?.storagePath === 'string' ? application.cv.storagePath : null,
+    cvName: typeof application.cv?.originalName === 'string' ? application.cv.originalName : null,
   };
 }
 

@@ -1,31 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { Logo } from './Logo';
 import { PageRoute } from '../types';
+import { auth } from '../lib/firebase';
 import { useTheme } from '../context/ThemeContext';
-import { 
-  Bot, 
-  Briefcase, 
-  Calculator, 
-  TrendingUp, 
-  Phone, 
-  Menu, 
-  X, 
-  Sparkles, 
-  WandSparkles,
-  FileSearch, 
-  ChevronDown,
-  ShieldCheck, 
-  Users, 
-  Award, 
-  Clock, 
-  MessageSquare,
-  Sun,
-  Moon,
+import {
   ArrowRight,
-  CheckCircle2,
-  FileSpreadsheet,
-  Globe
+  Bot,
+  Briefcase,
+  ChevronDown,
+  Menu,
+  MessageSquare,
+  Moon,
+  Sparkles,
+  Sun,
+  UserRound,
+  Users,
+  X,
 } from 'lucide-react';
+import { MotionScrollProgress } from './motion/NexoMotionPrimitives';
 
 interface NavbarProps {
   currentPath: PageRoute;
@@ -36,41 +29,25 @@ interface NavbarProps {
   onOpenConcierge: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ 
-  currentPath,
-  onNavigate,
-  onOpenAIAgent, 
-  onOpenCVAnalyzer,
-  onOpenJobSpecGenerator,
-  onOpenConcierge
-}) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [authUser, setAuthUser] = useState<{ email: string | null; name: string | null } | null>(() =>
+    auth.currentUser ? { email: auth.currentUser.email, name: auth.currentUser.displayName } : null
+  );
   const navRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
-  const darkNavbarSurface = theme === 'dark' || currentPath === '/jobhunting';
-  const hasNavbarSurface = isScrolled || mobileMenuOpen || activeDropdown !== null || currentPath === '/jobhunting';
-  const headerUsesDarkBrand = darkNavbarSurface || ((currentPath === '/' || currentPath === '/servicios') && !hasNavbarSurface);
-  const isTransparentDarkHero = (currentPath === '/' || currentPath === '/servicios') && !hasNavbarSurface;
-  const navItemClass = (isActive: boolean) => `px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold tracking-tight transition-all duration-150 cursor-pointer ${
-    isActive
-       ? hasNavbarSurface && !darkNavbarSurface ? 'bg-slate-900 text-white font-bold' : 'bg-slate-800 text-white font-bold'
-      : hasNavbarSurface && !darkNavbarSurface
-        ? 'text-slate-800 hover:text-slate-950 hover:bg-slate-100'
-      : darkNavbarSurface
-          ? 'text-white hover:text-cyan-200 hover:bg-white/10'
-        : isTransparentDarkHero
-          ? 'text-white drop-shadow-md hover:text-cyan-200 hover:bg-white/10'
-          : 'text-slate-900 hover:text-slate-950 hover:bg-slate-100/80'
-  }`;
+  const dark = theme === 'dark';
 
   useEffect(() => {
-    const handleScroll = () => {
-      // El header permanece transparente durante el arranque del hero.
-      // La superficie aparece cuando el contenido ya pasó una parte visible de la pantalla.
-      setIsScrolled(window.scrollY > 72);
-    };
+    return onAuthStateChanged(auth, (user) => {
+      setAuthUser(user ? { email: user.email, name: user.displayName } : null);
+    });
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 16);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -95,258 +72,342 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const toggleDropdown = (name: string) => {
-    setActiveDropdown((previous) => (previous === name ? null : name));
-  };
+  const onDarkHeroTop =
+    !isScrolled &&
+    !mobileMenuOpen &&
+    activeDropdown === null &&
+    (currentPath === '/servicios' || currentPath === '/seleccion-de-personal');
+  const useLightText = dark || onDarkHeroTop;
+
+  const navLinkClass = (isActive: boolean) =>
+    `px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+      isActive
+        ? useLightText
+          ? 'text-white bg-white/[0.12]'
+          : 'text-[#0B1F3A] bg-[#0B1F3A]/[0.07]'
+        : useLightText
+          ? 'text-white/85 hover:text-white hover:bg-white/[0.08]'
+          : 'text-[#3B4C63] hover:text-[#0B1F3A] hover:bg-[#0B1F3A]/[0.05]'
+    }`;
 
   return (
     <header
       id="main-header"
       ref={navRef}
-      className={`nexo-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        hasNavbarSurface
-          ? darkNavbarSurface
-            ? 'bg-slate-950/90 backdrop-blur-2xl border-b border-slate-800/80 shadow-2xl py-2.5'
-            : 'bg-white/90 backdrop-blur-2xl border-b border-slate-200 shadow-xl py-2.5'
-          : 'bg-transparent border-b border-transparent py-4'
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${
+        isScrolled || mobileMenuOpen || activeDropdown !== null
+          ? dark
+            ? 'border-b border-[#94C5DC]/15 bg-[#061224]/90 backdrop-blur-xl py-2.5'
+            : 'border-b border-[#0B1F3A]/10 bg-[#FAF8F4]/92 backdrop-blur-xl py-2.5'
+          : 'border-b border-transparent bg-transparent py-4'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          
-          {/* Brand Logo */}
-          <button 
+          <button
+            type="button"
             onClick={() => handleLinkClick('/')}
-            className="flex items-center focus:outline-none text-left group transition-transform hover:scale-[1.02]"
+            className="flex items-center text-left transition-opacity hover:opacity-85 cursor-pointer"
             aria-label="Ir a página de inicio Nexo Talento"
           >
-            <Logo size="md" showText={true} showSubtitle={true} forceDark={headerUsesDarkBrand} />
+            <Logo size="sm" showText={true} showSubtitle={false} forceDark={useLightText} />
           </button>
 
-          {/* Desktop Navigation Links (Consistent, Unified Apple-Style System) */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Navegación principal">
-            
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Navegación principal">
             <div className="relative">
               <button
-                onClick={() => toggleDropdown('servicios')}
-                className={`${navItemClass(currentPath === '/servicios' || activeDropdown === 'servicios')} flex items-center gap-1`}
+                type="button"
+                onClick={() => setActiveDropdown((prev) => (prev === 'servicios' ? null : 'servicios'))}
+                className={`${navLinkClass(currentPath === '/servicios' || activeDropdown === 'servicios')} inline-flex items-center gap-1`}
               >
-                <span>Servicios</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'servicios' ? 'rotate-180 text-[#00E5C9]' : ''}`} />
+                <span>Soluciones</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                    activeDropdown === 'servicios' ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
 
               {activeDropdown === 'servicios' && (
-                <div className="absolute top-full left-0 mt-2 w-80 rounded-2xl border border-slate-800 bg-slate-950/95 p-2 text-slate-100 shadow-2xl backdrop-blur-2xl animate-fadeIn z-50">
-                  <button
-                    onClick={() => handleLinkClick('/servicios#executive-search')}
-                    className="w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-3 group cursor-pointer hover:bg-slate-900"
+                <div
+                  className={`absolute left-0 top-full mt-2 w-80 rounded-2xl border p-2 shadow-xl animate-fadeIn z-50 ${
+                    dark
+                      ? 'border-white/[0.08] bg-[#0B1C34] text-zinc-100'
+                      : 'border-zinc-200/90 bg-white text-zinc-900'
+                  }`}
+                >
+                  {[
+                    {
+                      path: '/servicios#executive-search',
+                      icon: Briefcase,
+                      title: 'Executive Search & C-Level',
+                      desc: 'Búsqueda confidencial con terna validada en 18 días.',
+                    },
+                    {
+                      path: '/servicios#tech-digital',
+                      icon: Sparkles,
+                      title: 'Selección Tech & Digital',
+                      desc: 'Ingeniería, producto, datos e inteligencia artificial.',
+                    },
+                    {
+                      path: '/servicios#rpo-scaleup',
+                      icon: Users,
+                      title: 'RPO & Escalado de Equipos',
+                      desc: 'Reclutamiento integrado para equipos en crecimiento.',
+                    },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.path}
+                        type="button"
+                        onClick={() => handleLinkClick(item.path)}
+                        className={`flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition-colors cursor-pointer ${
+                          dark ? 'hover:bg-white/[0.06]' : 'hover:bg-zinc-100/80'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                            dark
+                              ? 'border-white/10 bg-white/[0.04] text-emerald-400'
+                              : 'border-zinc-200 bg-zinc-50 text-emerald-700'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <div className="flex items-center gap-1.5 text-xs font-semibold">
+                            <span>{item.title}</span>
+                                                      </div>
+                          <p className="mt-0.5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+
+                  <div
+                    className={`mt-1.5 flex items-center justify-between border-t px-2.5 pt-2 text-[11px] font-medium ${
+                      dark ? 'border-white/[0.08]' : 'border-zinc-100'
+                    }`}
                   >
-                    <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0 mt-0.5"><Briefcase className="w-4 h-4" /></div>
-                    <div><div className="text-xs font-bold text-cyan-300 flex items-center gap-1.5">Executive Search &amp; C-Level <span className="text-[9px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.2 rounded font-extrabold">18 Días</span></div><p className="text-[11px] leading-snug mt-0.5 text-slate-400">Caza confidencial para CEOs, CFOs, CTOs y Directores.</p></div>
-                  </button>
-                  <button
-                    onClick={() => handleLinkClick('/servicios#tech-digital')}
-                    className="w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-3 group cursor-pointer hover:bg-slate-900"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0 mt-0.5"><Sparkles className="w-4 h-4" /></div>
-                    <div><div className="text-xs font-bold text-blue-300">Selección Tech &amp; Digital</div><p className="text-[11px] leading-snug mt-0.5 text-slate-400">Tech Leads, Desarrolladores, IA, DevOps y Product.</p></div>
-                  </button>
-                  <button
-                    onClick={() => handleLinkClick('/servicios#rpo-scaleup')}
-                    className="w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-3 group cursor-pointer hover:bg-slate-900"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0 mt-0.5"><Users className="w-4 h-4" /></div>
-                    <div><div className="text-xs font-bold text-indigo-300">RPO &amp; Escalado de Equipos</div><p className="text-[11px] leading-snug mt-0.5 text-slate-400">Externalización de reclutamiento para scaleups y aperturas.</p></div>
-                  </button>
-                  <div className="mt-1.5 pt-1.5 border-t border-slate-800 px-2"><button onClick={() => handleLinkClick('/servicios')} className="text-xs text-cyan-300 font-bold hover:underline flex items-center gap-1 cursor-pointer"><span>Ver catálogo completo de soluciones</span><ArrowRight className="w-3 h-3" /></button></div>
+                    <button
+                      type="button"
+                      onClick={() => handleLinkClick('/servicios')}
+                      className="inline-flex items-center gap-1 text-zinc-600 hover:text-[#0B1F3A] dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+                    >
+                      <span>Ver catálogo</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                    <a
+                      href="/nombre_recluta"
+                      className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                    >
+                      Demo /nombre_recluta
+                    </a>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* 2. Buscar Personal (Para empresas) */}
             <button
-              id="nav-buscar-personal-btn"
-                onClick={() => handleLinkClick('/seleccion-de-personal')}
-                className={navItemClass(currentPath === '/seleccion-de-personal' || currentPath === '/proceso')}
+              type="button"
+              onClick={() => handleLinkClick('/seleccion-de-personal')}
+              className={navLinkClass(currentPath === '/seleccion-de-personal' || currentPath === '/proceso')}
             >
-                Selección de Personal
+              Selección
             </button>
-
-            {/* 3. Vacantes (Para candidatos) */}
-            <button
-              onClick={() => handleLinkClick('/vacantes')}
-              className={navItemClass(currentPath === '/vacantes')}
-            >
+            <button type="button" onClick={() => handleLinkClick('/vacantes')} className={navLinkClass(currentPath === '/vacantes')}>
               Vacantes
             </button>
-
-            <button
-              onClick={() => handleLinkClick('/jobhunting')}
-              className={navItemClass(currentPath === '/jobhunting')}
-            >
-              Tu próximo empleo
+            <button type="button" onClick={() => handleLinkClick('/jobhunting')} className={navLinkClass(currentPath === '/jobhunting')}>
+              Impulso laboral
             </button>
-
-            {/* Calculadora ROI conservada como ruta interna, oculta de la navegación pública. */}
-
-            {/* 6. Contacto */}
-            <button
-              onClick={() => handleLinkClick('/contacto')}
-              className={navItemClass(currentPath === '/contacto')}
-            >
+            <button type="button" onClick={() => handleLinkClick('/contacto')} className={navLinkClass(currentPath === '/contacto')}>
               Contacto
             </button>
-
           </nav>
 
-          {/* Right Action Cluster: Primary CTA + Theme Toggle + Mobile Menu */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right Cluster */}
+          <div className="flex items-center gap-2">
+            {authUser ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setActiveDropdown((prev) => (prev === 'account' ? null : 'account'))}
+                  className="nexo-primary-button inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                >
+                  <UserRound className="h-3.5 w-3.5" />
+                  <span>{authUser.name?.split(' ')[0] || 'Mi cuenta'}</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+                {activeDropdown === 'account' && (
+                  <div
+                    className={`absolute right-0 top-full mt-2 w-56 rounded-2xl border p-2 shadow-xl backdrop-blur-xl ${
+                      dark
+                        ? 'border-white/10 bg-[#0B1C34] text-zinc-100'
+                        : 'border-[#0B1F3A]/10 bg-white text-[#0B1F3A]'
+                    }`}
+                  >
+                    <p className="truncate px-3 py-1.5 text-[11px] font-medium opacity-70">
+                      {authUser.email}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleLinkClick('/perfil')}
+                      className={`mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                        dark ? 'hover:bg-white/10' : 'hover:bg-slate-100'
+                      }`}
+                    >
+                      <UserRound className="h-3.5 w-3.5 text-[#009E97]" />
+                      Mi perfil y postulaciones
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleLinkClick('/crear-perfil')}
+                      className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                        dark ? 'hover:bg-white/10' : 'hover:bg-slate-100'
+                      }`}
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[#009E97]" />
+                      Crear / Editar perfil
+                    </button>
+                    <div className={`my-1 h-px ${dark ? 'bg-white/10' : 'bg-slate-200'}`} />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setActiveDropdown(null);
+                        const { signOut } = await import('firebase/auth');
+                        await signOut(auth);
+                        handleLinkClick('/');
+                      }}
+                      className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-500 transition-colors cursor-pointer ${
+                        dark ? 'hover:bg-white/10' : 'hover:bg-red-50'
+                      }`}
+                    >
+                      Cerrar sesión
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <a
+                  href="/crear-perfil?modo=ingresar"
+                  className={`hidden sm:inline-flex h-9 items-center rounded-full border px-4 text-xs font-semibold transition-all active:scale-95 ${
+                    useLightText
+                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                      : 'border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-zinc-50'
+                  }`}
+                >
+                  Iniciar sesión
+                </a>
 
-            {/* CTA disponible solo en escritorio; se oculta por completo en móviles. */}
-            <button
-              onClick={() => handleLinkClick('/crear-perfil')}
-              className={`hidden lg:flex h-9 px-4 rounded-xl text-xs font-bold transition-all items-center gap-1.5 active:scale-95 cursor-pointer shadow-md ${
-                currentPath === '/crear-perfil'
-                  ? 'bg-[#00E5C9] text-slate-950 shadow-[#00E5C9]/25'
-                  : 'bg-[#00A896] hover:bg-[#00C4AF] text-slate-950 shadow-[#00A896]/20'
-              }`}
-            >
-              <WandSparkles className="w-3.5 h-3.5" />
-              <span>Crear tu perfil</span>
-            </button>
-            
-            {/* Dark/Light Mode Switcher */}
+                <button
+                  type="button"
+                  onClick={() => handleLinkClick('/crear-perfil')}
+                  className="nexo-primary-button hidden lg:inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                >
+                  <span>Crear mi perfil</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </>
+            )}
+
             <button
               id="theme-toggle-btn"
+              type="button"
               onClick={toggleTheme}
-              className="nexo-theme-toggle p-2 rounded-xl border border-slate-800 bg-slate-900/90 text-amber-400 transition-all duration-200 focus:outline-none cursor-pointer hover:bg-slate-800"
-              title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              title={dark ? 'Cambiar a modo claro (Apple)' : 'Cambiar a modo oscuro (Linear)'}
               aria-label="Cambiar tema de color"
+              className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 cursor-pointer ${
+                dark
+                  ? 'border-white/[0.1] bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08]'
+                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
+              }`}
             >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-indigo-600" />
-              )}
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* Mobile Hamburger Button */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-200 transition-colors cursor-pointer hover:bg-slate-800"
-              aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border lg:hidden cursor-pointer ${
+                dark
+                  ? 'border-white/[0.1] bg-white/[0.04] text-zinc-200'
+                  : 'border-zinc-200 bg-white text-zinc-800'
+              }`}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
-
           </div>
-
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="nexo-mobile-drawer lg:hidden border-b border-slate-800 bg-slate-950/98 px-4 pt-3 pb-6 space-y-3 text-slate-100 animate-fadeIn max-h-[85vh] overflow-y-auto">
-          <div className="grid grid-cols-2 gap-2 border-b border-slate-800/80 pb-3">
-            <button
-              onClick={() => handleLinkClick('/contacto')}
-              className="rounded-2xl bg-gradient-to-r from-cyan-300 to-blue-400 px-3 py-3 text-left text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-950/30"
-            >
-              <span className="mb-1 block text-[9px] uppercase tracking-[0.12em] text-slate-800/70">Empresas</span>
-              Necesito contratar talento
-            </button>
-            <button
-              onClick={() => handleLinkClick('/crear-perfil')}
-              className="rounded-2xl border border-cyan-300/30 bg-cyan-300/10 px-3 py-3 text-left text-xs font-extrabold text-cyan-100"
-            >
-              <span className="mb-1 block text-[9px] uppercase tracking-[0.12em] text-cyan-200/70">Profesionales</span>
-              Crear mi perfil
-            </button>
-          </div>
-          
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              onClick={() => handleLinkClick('/')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold ${
-                currentPath === '/' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
-              }`}
-            > 
-              Inicio
-            </button>
-            <button
-              onClick={() => handleLinkClick('/servicios')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold ${
-                currentPath === '/servicios' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
-              }`}
-            >
-              Servicios de Selección
-            </button>
-
-            {/* Selección de Personal: ruta pública descriptiva con alias histórico */}
-            <button
-              onClick={() => handleLinkClick('/seleccion-de-personal')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${
-                currentPath === '/seleccion-de-personal' || currentPath === '/proceso' ? 'bg-cyan-500 text-slate-950' : 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-950'
-              }`}
-            >
-              <span>Selección de Personal</span>
-              <Users className="w-3.5 h-3.5" />
-            </button>
-            
-            <button
-              onClick={() => handleLinkClick('/vacantes')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold ${
-                currentPath === '/vacantes' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
-              }`}
-            >
-              Vacantes Activas
-            </button>
-            <button
-              onClick={() => handleLinkClick('/jobhunting')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${
-                currentPath === '/jobhunting' ? 'bg-cyan-500 text-slate-950' : 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-950'
-              }`}
-            >
-              <span>Tu próximo empleo</span>
-              <Sparkles className="w-3.5 h-3.5" />
-            </button>
-            {/*
-            <button
-              onClick={() => handleLinkClick('/calculadora-roi')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold ${
-                currentPath === '/calculadora-roi' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
-              }`}
-            >
-              Calculadora de Costes
-            </button>
-            */}
-            <button
-              onClick={() => handleLinkClick('/contacto')}
-              className={`p-2.5 rounded-xl text-left text-xs font-bold ${
-                currentPath === '/contacto' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
-              }`}
-            >
-              Contacto
-            </button>
+        <div
+          className={`border-b px-4 pb-6 pt-3 lg:hidden animate-fadeIn ${
+            dark ? 'border-white/[0.08] bg-[#061224] text-zinc-100' : 'border-zinc-200 bg-white text-zinc-900'
+          }`}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: 'Inicio', path: '/' },
+              { label: 'Soluciones', path: '/servicios' },
+              { label: 'Selección', path: '/seleccion-de-personal' },
+              { label: 'Vacantes', path: '/vacantes' },
+              { label: 'Impulso laboral', path: '/jobhunting' },
+              { label: 'Crear mi perfil', path: '/crear-perfil' },
+              { label: 'Contacto', path: '/contacto' },
+            ].map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => handleLinkClick(item.path)}
+                className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                  currentPath === item.path
+                    ? dark
+                      ? 'border-white bg-[#F4F7F9] text-[#0B1F3A]'
+                      : 'border-zinc-950 bg-zinc-950 text-white'
+                    : dark
+                      ? 'border-white/[0.08] bg-[#0B1C34] text-zinc-200'
+                      : 'border-zinc-200 bg-[#EAF1F4] text-zinc-800'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          <div className="pt-2 border-t border-slate-800/80 space-y-2">
-            {/* WhatsApp Directo Prioritario */}
+          <div className="mt-3 flex gap-2">
             <a
-              href="https://wa.me/34614143763?text=Hola%20Nexo%20Talentos,%20deseo%20consultar%20con%20un%20Senior%20Talent%20Partner"
+              href="/nombre_recluta"
+              className={`flex-1 rounded-xl border py-2.5 text-center text-xs font-semibold ${
+                dark ? 'border-white/[0.1] bg-[#0B1C34] text-emerald-400' : 'border-zinc-200 bg-white text-emerald-700'
+              }`}
+            >
+              Ver /nombre_recluta
+            </a>
+            <a
+              href="https://wa.me/34614143763"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 px-3 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white"
             >
-              <MessageSquare className="w-4 h-4 text-emerald-400 fill-emerald-400" />
-              <span>Chatear por WhatsApp</span>
+              <MessageSquare className="h-3.5 w-3.5" />
+              WhatsApp
             </a>
           </div>
-
         </div>
       )}
-
+      <div className="absolute inset-x-0 bottom-0">
+        <MotionScrollProgress />
+      </div>
     </header>
   );
 };

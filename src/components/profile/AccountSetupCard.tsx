@@ -20,7 +20,7 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
   muted,
   onSuccess,
 }) => {
-  const [accountForm, setAccountForm] = useState({ name: '', email: '', password: '' });
+  const [accountForm, setAccountForm] = useState({ name: '', identification: '', email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<'register' | 'login'>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('modo') === 'ingresar'
@@ -37,9 +37,15 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
 
     const cleanEmail = accountForm.email.trim().toLowerCase();
     const cleanName = accountForm.name.trim();
+    const cleanId = accountForm.identification.replace(/\s+/g, '').trim();
 
-    if (accountForm.password.length < 8) {
+    if (mode === 'login' && accountForm.password.length < 8) {
       setAccountError('La contraseña debe tener al menos 8 caracteres por seguridad.');
+      return;
+    }
+
+    if (mode === 'register' && cleanId.length < 6) {
+      setAccountError('Ingresa tu número de cédula o identificación (mínimo 6 caracteres).');
       return;
     }
 
@@ -70,19 +76,23 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
         return;
       }
 
-      // 2. Creación en Firebase Authentication
-      const credential = await createUserWithEmailAndPassword(auth, cleanEmail, accountForm.password);
+      // 2. Creación en Firebase Authentication usando clave temporal derivada de la identificación
+      //    (una vez verificado el correo, el usuario establece su nueva clave definitiva)
+      const tempPassword = `NT#${cleanId}2026!`;
+      const credential = await createUserWithEmailAndPassword(auth, cleanEmail, tempPassword);
       await updateProfile(credential.user, { displayName: cleanName });
 
-      // 3. Registro atómico en Firestore con trazabilidad y estado de verificación
+      // 3. Registro atómico en Firestore con trazabilidad e identificación
       await setDoc(doc(db, 'users', credential.user.uid), {
         uid: credential.user.uid,
         displayName: cleanName,
+        identification: cleanId,
         email: cleanEmail,
         role: 'candidate',
         accountType: 'candidate',
         status: 'pending_verification',
         emailVerified: false,
+        passwordSetupPending: true,
         emailVerificationSentAt: serverTimestamp(),
         termsAccepted: true,
         policyVersion: '2026-v1',
@@ -92,7 +102,11 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
       });
 
       // 4. Envío de correo de verificación
-      await sendEmailVerification(credential.user, emailActionSettings);
+      try {
+        await sendEmailVerification(credential.user, emailActionSettings);
+      } catch {
+        /* No bloquear el flujo si el envío de correo falla temporalmente */
+      }
 
       onSuccess(cleanName, cleanEmail);
     } catch (error: any) {
@@ -133,7 +147,7 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
           </div>
 
           <p className={`text-xs leading-relaxed ${muted} mb-4`}>
-            {mode === 'register' ? 'Tu espacio privado para cargar tu CV, añadir tu fotografía y activar tu perfil profesional.' : 'Continúa tu perfil y revisa las postulaciones que ya has enviado.'}
+            {mode === 'register' ? 'Ingresa tus datos e identificación. Una vez verificado tu correo, crearás tu clave definitiva.' : 'Continúa tu perfil y revisa las postulaciones que ya has enviado.'}
           </p>
 
           <button
@@ -146,16 +160,30 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
           </button>
 
           <div className="space-y-3">
-            {mode === 'register' && <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nombre completo *</label>
-              <input
-                required
-                value={accountForm.name}
-                onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })}
-                placeholder="Ej. Pablo García"
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-xs outline-none focus:border-cyan-500 transition-colors ${input}`}
-              />
-            </div>}
+            {mode === 'register' && (
+              <>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nombre completo *</label>
+                  <input
+                    required
+                    value={accountForm.name}
+                    onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })}
+                    placeholder="Ej. Pablo García"
+                    className={`w-full rounded-xl border px-3.5 py-2.5 text-xs outline-none focus:border-cyan-500 transition-colors ${input}`}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Cédula / Identificación *</label>
+                  <input
+                    required
+                    value={accountForm.identification}
+                    onChange={(e) => setAccountForm({ ...accountForm, identification: e.target.value })}
+                    placeholder="Ej. 1712345678"
+                    className={`w-full rounded-xl border px-3.5 py-2.5 text-xs outline-none focus:border-cyan-500 transition-colors ${input}`}
+                  />
+                </div>
+              </>
+            )}
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -172,12 +200,13 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
                 />
                 <Mail className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
-              <p className={`mt-1 text-[11px] ${muted}`}>Verificamos en tiempo real que el dominio exista y pueda recibir mensajes.</p>
+              <p className={`mt-1 text-[11px] ${muted}`}>Verificamos tu correo y luego podrás configurar tu nueva clave de acceso.</p>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Contraseña (mínimo 8 caracteres) *</label>
-              <div className="relative">
+            {mode === 'login' && (
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Contraseña *</label>
+                <div className="relative">
                 <input
                   required
                   minLength={8}
@@ -195,8 +224,9 @@ export const AccountSetupCard: React.FC<AccountSetupCardProps> = ({
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {accountError && (

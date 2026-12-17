@@ -297,7 +297,7 @@ export const PorQueElegirnosPage: React.FC<PorQueElegirnosPageProps> = ({
             </a>
 
             <button
-              onClick={() => onNavigate('/solicitar-talento')}
+              onClick={() => onNavigate('/contacto')}
               className="px-5 py-3 bg-gradient-to-r from-[#00A9A3] to-blue-600 hover:from-[#00918C] hover:to-blue-500 text-white font-extrabold text-xs rounded-xl flex items-center gap-2 shadow-lg btn-spring-press"
             >
               <span>Solicitar Terna en 18 Días</span>

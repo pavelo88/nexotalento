@@ -115,15 +115,24 @@ async function toDataUrl(source: string | Blob): Promise<string> {
         reader.readAsDataURL(blob);
       })
     : String(source);
-  if (/^data:image\/(?:png|jpe?g);/iu.test(rawDataUrl)) return rawDataUrl;
-
   return new Promise((resolve, reject) => {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.onload = () => {
+      const size = Math.min(image.naturalWidth || image.width, image.naturalHeight || image.height, 420);
       const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth || image.width;
-      canvas.height = image.naturalHeight || image.height;
-      canvas.getContext('2d')?.drawImage(image, 0, 0);
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        const sx = ((image.naturalWidth || image.width) - size) / 2;
+        const sy = ((image.naturalHeight || image.height) - size) / 2;
+        ctx.drawImage(image, sx, sy, size, size, 0, 0, size, size);
+      }
       try { resolve(canvas.toDataURL('image/png')); } catch (error) { reject(error); }
     };
     image.onerror = () => reject(new Error('No se pudo convertir la foto a un formato compatible'));
@@ -150,10 +159,10 @@ function textBlock(
   const size = options.size ?? BODY_SIZE;
   const line = options.line ?? BODY_LINE;
   const color = options.color ?? COLORS.slate;
-  const lines = linesFor(doc, value, width, options.maxLines ?? 4);
   doc.setFont('helvetica', options.style ?? 'normal');
   doc.setFontSize(size);
   doc.setTextColor(...color);
+  const lines = linesFor(doc, value, width, options.maxLines ?? 8);
   doc.text(lines, x, y, { lineHeightFactor: line / size });
 
   if (options.url) {
@@ -196,20 +205,69 @@ function isLegacyProfile(profile: GenericProfile | ProfilePdfData): profile is P
   return 'headline' in profile || 'photoDataUrl' in profile || typeof profile.experience === 'string';
 }
 
+function cleanBulletItem(item: string): string {
+  return item.replace(/^[\s•·\-–—]+/u, '').trim();
+}
+
 function normalizeProfile(profile: GenericProfile | ProfilePdfData): GenericProfile {
   if (isLegacyProfile(profile)) {
+    const rawSkills = clean(profile.skills);
+    const specialties = rawSkills
+      ? rawSkills.split(/[•\n]/u).flatMap((chunk) => (chunk.includes(',') && !rawSkills.includes('•') ? chunk.split(',') : [chunk])).map(cleanBulletItem).filter(Boolean)
+      : [];
+
+    const rawEducation = clean(profile.education);
+    const [eduPart, refPart] = rawEducation.split(/\bREFERENCIAS\b/iu);
+    const education = eduPart
+      ? eduPart.split(/[•\n]/u).map(cleanBulletItem).filter(Boolean).map((title) => ({ title }))
+      : [];
+    const references = refPart
+      ? refPart.split(/[•\n]/u).map(cleanBulletItem).filter(Boolean).map((item) => {
+          const [name, ...rest] = item.split(/[—–-]/u);
+          return { name: clean(name), role: clean(rest.join(' — ')) };
+        }).filter((r) => r.name)
+      : [];
+
+    const rawExp = clean(profile.experience);
+    const cleanedExp = rawExp.replace(/^.*?\bEXPERIENCIA RELEVANTE\b\s*/iu, '').trim();
+    const expRegex = /([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ\s.,&/-]{3,75})\|\s*(\d{4}(?:\s*[–-]\s*(?:\d{4}|Actualidad|Presente))?)\s*/gu;
+    const matches = [...cleanedExp.matchAll(expRegex)];
+    const experience: ProfileExperience[] = matches.length
+      ? matches.map((m, idx) => {
+          const startDesc = (m.index ?? 0) + m[0].length;
+          const endDesc = idx + 1 < matches.length ? (matches[idx + 1].index ?? cleanedExp.length) : cleanedExp.length;
+          return {
+            role: clean(m[1]),
+            period: clean(m[2]),
+            description: clean(cleanedExp.slice(startDesc, endDesc)),
+          };
+        })
+      : cleanedExp
+        ? [{ role: 'Experiencia profesional', description: cleanedExp }]
+        : [];
+
     return {
       name: profile.name,
       title: profile.headline,
       summary: profile.summary,
       contact: { email: profile.email },
       photo: profile.photoDataUrl ?? undefined,
-      specialties: clean(profile.skills) ? profile.skills!.split(/[,\n]/u).map((item) => item.trim()).filter(Boolean) : [],
-      education: clean(profile.education) ? [{ title: profile.education! }] : [],
-      experience: clean(profile.experience) ? [{ role: 'Experiencia profesional', description: profile.experience! }] : [],
+      specialties,
+      education,
+      experience,
+      references,
     };
   }
   return profile;
+}
+
+function splitHeaderName(doc: jsPDF, rawName: string, width: number): string[] {
+  const normalized = clean(rawName) || 'Perfil profesional';
+  const words = normalized.split(/\s+/u).filter(Boolean);
+  if (words.length === 4) {
+    return [`${words[0]} ${words[1]}`, `${words[2]} ${words[3]}`];
+  }
+  return linesFor(doc, normalized, width, 2);
 }
 
 function drawSidebar(doc: jsPDF, profile: GenericProfile, photoDataUrl?: string): void {
@@ -233,68 +291,65 @@ function drawSidebar(doc: jsPDF, profile: GenericProfile, photoDataUrl?: string)
   doc.setLineWidth(5);
   doc.circle(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2 + 2, 'S');
 
-  sidebarTitle(doc, 'Contacto', 173);
+  sidebarTitle(doc, 'Contacto directo', 173);
   const contact = profile.contact ?? {};
+  const links = (profile.links ?? []).filter((link) => clean(link.label) && clean(link.url));
   const contactItems: Array<{ value: string; url?: string }> = [
     { value: clean(contact.location) },
     { value: clean(contact.phone), url: contact.phone ? contactUrl('phone', contact.phone) : undefined },
     { value: clean(contact.email), url: contact.email ? contactUrl('email', contact.email) : undefined },
-    { value: clean(contact.website), url: contact.website },
+    ...(contact.website ? [{ value: clean(contact.website), url: clean(contact.website) }] : []),
+    ...links.map((link) => ({ value: clean(link.label), url: clean(link.url) })),
   ].filter((item) => item.value);
+
   let y = 195;
-  contactItems.slice(0, 4).forEach((item) => {
+  contactItems.slice(0, 6).forEach((item) => {
     y = textBlock(doc, item.value, 20, y, SIDEBAR_WIDTH - 38, { size: 7.8, color: COLORS.slate, line: 11, maxLines: 1, url: item.url });
     y += 3;
   });
 
-  sidebarTitle(doc, 'Enlaces', 270);
-  const links = (profile.links ?? []).filter((link) => clean(link.label) && clean(link.url));
-  y = 292;
-  if (!links.length) {
-    textBlock(doc, 'Añade tus enlaces profesionales', 20, y, SIDEBAR_WIDTH - 38, { size: 7.5, color: COLORS.muted, line: 10, maxLines: 1 });
-  } else {
-    links.slice(0, 3).forEach((link) => {
-      y = textBlock(doc, link.label, 20, y, SIDEBAR_WIDTH - 38, { size: 7.7, color: COLORS.slate, line: 11, maxLines: 1, url: link.url });
-      y += 3;
-    });
-  }
-
-  sidebarTitle(doc, 'Especialidades', 345);
-  y = 367;
-  (profile.specialties ?? []).filter(Boolean).slice(0, 8).forEach((specialty) => {
-    y = textBlock(doc, `• ${specialty}`, 20, y, SIDEBAR_WIDTH - 38, { size: 7.5, color: COLORS.slate, line: 11, maxLines: 1 });
-    y += 1;
+  const specialtiesTitleY = Math.max(y + 12, 268);
+  sidebarTitle(doc, 'Especialidades', specialtiesTitleY);
+  y = specialtiesTitleY + 22;
+  (profile.specialties ?? []).filter(Boolean).slice(0, 10).forEach((specialty) => {
+    y = textBlock(doc, `• ${specialty}`, 20, y, SIDEBAR_WIDTH - 38, { size: 7.5, color: COLORS.slate, line: 10.5, maxLines: 2 });
+    y += 1.5;
   });
 
-  sidebarTitle(doc, 'Formación', 478);
-  y = 500;
-  (profile.education ?? []).slice(0, 3).forEach((education) => {
+  const educationTitleY = Math.max(y + 12, 430);
+  sidebarTitle(doc, 'Formación', educationTitleY);
+  y = educationTitleY + 22;
+  (profile.education ?? []).slice(0, 4).forEach((education) => {
     const heading = [education.title, education.institution].filter(Boolean).join(' · ');
-    y = textBlock(doc, `• ${heading}`, 20, y, SIDEBAR_WIDTH - 38, { size: 7.5, color: COLORS.slate, line: 10, maxLines: 2 });
+    y = textBlock(doc, `• ${heading}`, 20, y, SIDEBAR_WIDTH - 38, { size: 7.5, color: COLORS.slate, line: 10, maxLines: 4 });
     const detail = [education.period, education.details].filter(Boolean).join(' · ');
-    if (detail) y = textBlock(doc, detail, 27, y + 1, SIDEBAR_WIDTH - 45, { size: 7.1, color: COLORS.muted, line: 9, maxLines: 1 });
+    if (detail) y = textBlock(doc, detail, 27, y + 1, SIDEBAR_WIDTH - 45, { size: 7.1, color: COLORS.muted, line: 9, maxLines: 2 });
     y += 5;
   });
+
+  const references = (profile.references ?? []).filter((ref) => clean(ref.name));
+  if (references.length > 0 && y < PAGE_HEIGHT - 55) {
+    const referencesTitleY = y + 10;
+    sidebarTitle(doc, 'Referencias', referencesTitleY);
+    y = referencesTitleY + 20;
+    references.slice(0, 3).forEach((reference) => {
+      if (y > PAGE_HEIGHT - 20) return;
+      const heading = [reference.name, reference.role].filter(Boolean).join(' — ');
+      y = textBlock(doc, `• ${heading}`, 20, y, SIDEBAR_WIDTH - 38, { size: 7.4, color: COLORS.slate, line: 9.8, maxLines: 3 });
+      const detail = [reference.organization, reference.contact].filter(Boolean).join(' · ');
+      if (detail) y = textBlock(doc, detail, 27, y + 1, SIDEBAR_WIDTH - 45, { size: 7.0, color: COLORS.muted, line: 9, maxLines: 2 });
+      y += 4;
+    });
+  }
 }
 
 function drawExperience(doc: jsPDF, experiences: ProfileExperience[], x: number, y: number): number {
-  experiences.slice(0, 2).forEach((experience) => {
+  experiences.slice(0, 3).forEach((experience) => {
     const heading = [experience.role, experience.company, experience.period].filter(Boolean).join(' | ');
-    y = textBlock(doc, heading, x, y, MAIN_WIDTH, { size: 8.8, color: COLORS.navy, style: 'bold', line: 11, maxLines: 1 });
+    y = textBlock(doc, heading, x, y, MAIN_WIDTH, { size: 8.8, color: COLORS.navy, style: 'bold', line: 11.5, maxLines: 2 });
     const detail = [experience.description, ...(experience.bullets ?? [])].filter(Boolean).join(' · ');
-    if (detail) y = textBlock(doc, detail, x, y + 2, MAIN_WIDTH, { size: 8.2, color: COLORS.slate, line: 10.5, maxLines: 4 });
+    if (detail) y = textBlock(doc, detail, x, y + 2, MAIN_WIDTH, { size: 8.0, color: COLORS.slate, line: 10.6, maxLines: 14 });
     y += 8;
-  });
-  return y;
-}
-
-function drawReferences(doc: jsPDF, references: ProfileReference[], x: number, y: number): number {
-  references.slice(0, 2).forEach((reference) => {
-    const heading = [reference.name, reference.role].filter(Boolean).join(' · ');
-    y = textBlock(doc, heading, x, y, MAIN_WIDTH, { size: 8.5, color: COLORS.navy, style: 'bold', line: 10.5, maxLines: 1 });
-    const detail = [reference.organization, reference.contact].filter(Boolean).join(' · ');
-    if (detail) y = textBlock(doc, detail, x, y + 1, MAIN_WIDTH, { size: 8, color: COLORS.slate, line: 10, maxLines: 1 });
-    y += 6;
   });
   return y;
 }
@@ -314,27 +369,23 @@ export async function generateProfilePdf(profile: GenericProfile | ProfilePdfDat
   }
   drawSidebar(doc, normalizedProfile, photoDataUrl);
 
-  let y = 48;
-  const nameLines = linesFor(doc, normalizedProfile.name || 'Perfil profesional', MAIN_WIDTH, 2);
+  let y = 50;
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(25);
+  doc.setFontSize(22);
   doc.setTextColor(...COLORS.navy);
-  doc.text(nameLines, MAIN_X, y, { lineHeightFactor: 1.1 });
-  y += nameLines.length * 28 + 3;
+  const nameLines = splitHeaderName(doc, normalizedProfile.name || 'Perfil profesional', MAIN_WIDTH);
+  doc.text(nameLines, MAIN_X, y, { lineHeightFactor: 1.12 });
+  y += nameLines.length * 25 + 4;
   y = textBlock(doc, normalizedProfile.title || 'Perfil profesional', MAIN_X, y, MAIN_WIDTH, { size: 9.2, color: COLORS.cyan, style: 'bold', line: 12, maxLines: 2 });
   doc.setDrawColor(...COLORS.rule);
   doc.setLineWidth(1);
   doc.line(MAIN_X, 137, PAGE_WIDTH - 28, 137);
 
   y = sectionTitle(doc, 'Perfil profesional', MAIN_X, 166, MAIN_WIDTH);
-  y = textBlock(doc, normalizedProfile.summary || 'Información profesional pendiente de completar.', MAIN_X, y, MAIN_WIDTH, { size: 8.8, color: COLORS.slate, line: 12, maxLines: 6 }) + 10;
+  y = textBlock(doc, normalizedProfile.summary || 'Información profesional pendiente de completar.', MAIN_X, y, MAIN_WIDTH, { size: 8.5, color: COLORS.slate, line: 11.4, maxLines: 10 }) + 10;
 
   y = sectionTitle(doc, 'Experiencia relevante', MAIN_X, y, MAIN_WIDTH);
   y = drawExperience(doc, normalizedProfile.experience ?? [], MAIN_X, y);
-
-  const referenceY = Math.max(y + 4, 470);
-  sectionTitle(doc, 'Referencias', MAIN_X, referenceY, MAIN_WIDTH);
-  drawReferences(doc, normalizedProfile.references ?? [], MAIN_X, referenceY + 23);
 
   doc.setDrawColor(...COLORS.rule);
   doc.setLineWidth(0.8);

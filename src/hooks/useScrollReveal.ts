@@ -10,7 +10,7 @@ export const useScrollReveal = () => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target);
+          observer?.unobserve(entry.target);
         });
       },
       { threshold: 0.1, rootMargin: '0px 0px 4% 0px' }

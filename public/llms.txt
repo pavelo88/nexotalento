@@ -30,6 +30,7 @@
 
 - `/`: portada para empresas y profesionales.
 - `/servicios`: soluciones de selección y talento.
+- `/nombre_recluta`: ejemplo oficial en vivo de micrositio público de reclutador (`nexotalento.com/nombre_recluta`) con vacantes activas y postulación en 1 clic.
 - `/seleccion-de-personal`: metodología de trabajo para empresas.
 - `/vacantes`: oportunidades laborales publicadas.
 - `/jobhunting`: acompañamiento profesional.
