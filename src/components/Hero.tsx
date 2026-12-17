@@ -174,29 +174,9 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
               </motion.div>
 
               {/* Tarjeta inferior derecha: 98% retención */}
-              <div className="absolute bottom-24 right-4 hidden rounded-2xl border border-white/70 bg-white/90 px-4 py-2.5 text-[#0B1F3A] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#0B1C34]/90 dark:text-white sm:block">
+              <div className="absolute bottom-4 right-4 hidden rounded-2xl border border-white/70 bg-white/90 px-4 py-2.5 text-[#0B1F3A] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#0B1C34]/90 dark:text-white sm:block">
                 <p className="text-xs font-bold">98% de retención de talento</p>
                 <p className="text-[11px] text-[#47586E] dark:text-[#9BB0C7]">Garantía extendida</p>
-              </div>
-
-              {/* Franja inferior: Portal público en vivo */}
-              <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-[#0B1F3A]/85 px-4 py-3 text-white backdrop-blur-xl">
-                <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-emerald-300">
-                      Portal público de reclutamiento en vivo:
-                    </p>
-                    <p className="truncate font-heading text-sm font-bold text-white">
-                      nexotalento.com/nombre_recluta
-                    </p>
-                  </div>
-                  <a
-                    href="/nombre_recluta"
-                    className="inline-flex shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-white hover:text-[#0B1F3A] active:scale-95"
-                  >
-                    Ver demo en vivo
-                  </a>
-                </div>
               </div>
             </div>
 

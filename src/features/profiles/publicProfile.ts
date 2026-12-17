@@ -4,6 +4,7 @@ import type { JobPosition } from '../../types';
 import { getDemoRecruiterProfile, isDemoRecruiterSlug } from './demoRecruiterProfile';
 
 export type PortfolioThemeBg = 'urban' | 'corporate' | 'editorial' | 'nexo';
+export type PdfTheme = 'navy' | 'emerald' | 'charcoal' | 'terracotta';
 
 export interface PublicProfile {
   slug: string;
@@ -16,9 +17,12 @@ export interface PublicProfile {
   phone?: string;
   contactEmail?: string;
   themeBg?: PortfolioThemeBg;
+  customBgUrl?: string;
+  pdfTheme?: PdfTheme;
   specialties?: string[];
   experience?: Array<{ role: string; company?: string; period?: string; description?: string }>;
   education?: Array<{ title: string; institution?: string; period?: string; details?: string }>;
+  references?: Array<{ name: string; role?: string; organization?: string; contact?: string }>;
   links?: Array<{ label: string; url: string }>;
   published?: boolean;
   isRecruiterPortal?: boolean;

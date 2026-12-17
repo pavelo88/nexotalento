@@ -1,5 +1,19 @@
-import React from 'react';
-import { CheckCircle2, Download, ExternalLink, Globe, Link2, UserRound } from 'lucide-react';
+import React, { useRef } from 'react';
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Eye,
+  Globe,
+  ImagePlus,
+  Link2,
+  Palette,
+  Sparkles,
+  Trash2,
+  UserRound,
+  X,
+} from 'lucide-react';
+import type { PdfTheme, PortfolioThemeBg } from '../../features/profiles/publicProfile';
 
 interface DraftResult {
   name: string;
@@ -12,6 +26,17 @@ interface ProfileDraftReviewProps {
   photoPreview: string | null;
   customSlug: string;
   onChangeCustomSlug: (value: string) => void;
+  pdfTheme: PdfTheme;
+  onChangePdfTheme: (value: PdfTheme) => void;
+  themeBg: PortfolioThemeBg;
+  onChangeThemeBg: (value: PortfolioThemeBg) => void;
+  customBgPreview: string | null;
+  onUploadCustomBg: (file: File) => void;
+  onRemoveCustomBg: () => void;
+  isPreviewingPdf: boolean;
+  pdfPreviewUrl: string | null;
+  onPreviewPdf: () => void;
+  onClosePdfPreview: () => void;
   isDark: boolean;
   surface: string;
   muted: string;
@@ -26,11 +51,36 @@ interface ProfileDraftReviewProps {
   onRefreshVerification: () => void;
 }
 
+const PDF_THEME_OPTIONS: Array<{ id: PdfTheme; label: string; swatch: string; ring: string }> = [
+  { id: 'navy', label: 'Navy', swatch: 'bg-[#1F3B62]', ring: 'ring-[#1F3B62]' },
+  { id: 'emerald', label: 'Emerald', swatch: 'bg-[#0F5132]', ring: 'ring-[#0F5132]' },
+  { id: 'charcoal', label: 'Charcoal', swatch: 'bg-[#262B33]', ring: 'ring-[#262B33]' },
+  { id: 'terracotta', label: 'Terracotta', swatch: 'bg-[#9A3D28]', ring: 'ring-[#9A3D28]' },
+];
+
+const THEME_BG_OPTIONS: Array<{ id: PortfolioThemeBg; label: string; desc: string; preview: string }> = [
+  { id: 'nexo', label: 'Nexo', desc: 'Degradado marca', preview: 'from-[#0B1F3A] via-[#0F3D5E] to-[#009E97]' },
+  { id: 'corporate', label: 'Corporate', desc: 'Azul ejecutivo', preview: 'from-slate-900 via-blue-950 to-slate-800' },
+  { id: 'editorial', label: 'Editorial', desc: 'Cálido minimal', preview: 'from-stone-800 via-amber-950 to-stone-900' },
+  { id: 'urban', label: 'Urban', desc: 'Oscuro moderno', preview: 'from-zinc-950 via-neutral-900 to-cyan-950' },
+];
+
 export const ProfileDraftReview: React.FC<ProfileDraftReviewProps> = ({
   draft,
   photoPreview,
   customSlug,
   onChangeCustomSlug,
+  pdfTheme,
+  onChangePdfTheme,
+  themeBg,
+  onChangeThemeBg,
+  customBgPreview,
+  onUploadCustomBg,
+  onRemoveCustomBg,
+  isPreviewingPdf,
+  pdfPreviewUrl,
+  onPreviewPdf,
+  onClosePdfPreview,
   isDark,
   surface,
   muted,
@@ -44,9 +94,18 @@ export const ProfileDraftReview: React.FC<ProfileDraftReviewProps> = ({
   onResendVerification,
   onRefreshVerification,
 }) => {
+  const customBgInputRef = useRef<HTMLInputElement>(null);
   const publishedUrl = publishStatus?.startsWith('Perfil publicado: ')
     ? publishStatus.slice(18)
     : null;
+
+  const handleCustomBgFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.currentTarget.value = '';
+    if (file && file.type.startsWith('image/')) {
+      onUploadCustomBg(file);
+    }
+  };
 
   return (
     <section
@@ -175,7 +234,134 @@ export const ProfileDraftReview: React.FC<ProfileDraftReviewProps> = ({
         </p>
       </div>
 
-      <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+      {/* PDF Color & Portfolio Background Customization */}
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* PDF Color Picker */}
+        <div
+          className={`rounded-2xl border p-4 ${
+            isDark ? 'border-slate-700/80 bg-slate-950/50' : 'border-slate-200 bg-white/70'
+          }`}
+        >
+          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+            <Palette className="w-4 h-4" />
+            Color de tu CV en PDF
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {PDF_THEME_OPTIONS.map((option) => {
+              const selected = pdfTheme === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onChangePdfTheme(option.id)}
+                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all active:scale-95 cursor-pointer ${
+                    selected
+                      ? `border-cyan-500 ring-2 ${option.ring}/30 ${isDark ? 'bg-slate-900 text-white' : 'bg-cyan-50/70 text-slate-900'}`
+                      : isDark
+                        ? 'border-slate-800 bg-slate-900/50 text-slate-300 hover:border-slate-700'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <span className={`w-4 h-4 rounded-full shrink-0 ${option.swatch}`} />
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Portfolio Background Picker */}
+        <div
+          className={`rounded-2xl border p-4 ${
+            isDark ? 'border-slate-700/80 bg-slate-950/50' : 'border-slate-200 bg-white/70'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+              <Sparkles className="w-4 h-4" />
+              Fondo de tu portafolio
+            </p>
+            <input
+              ref={customBgInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleCustomBgFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => customBgInputRef.current?.click()}
+              className="inline-flex items-center gap-1 rounded-lg border border-teal-500/40 px-2.5 py-1 text-[11px] font-bold text-teal-600 dark:text-teal-300 hover:bg-teal-500/10 transition-colors cursor-pointer"
+            >
+              <ImagePlus className="w-3.5 h-3.5" />
+              Subir fondo
+            </button>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {THEME_BG_OPTIONS.map((option) => {
+              const selected = !customBgPreview && themeBg === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => {
+                    onRemoveCustomBg();
+                    onChangeThemeBg(option.id);
+                  }}
+                  className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-all active:scale-95 cursor-pointer ${
+                    selected
+                      ? 'border-teal-500 ring-2 ring-teal-500/25'
+                      : isDark
+                        ? 'border-slate-800 hover:border-slate-700'
+                        : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <span className={`w-7 h-7 rounded-lg bg-gradient-to-br ${option.preview} shrink-0`} />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold truncate">{option.label}</span>
+                    <span className={`block text-[10px] truncate ${muted}`}>{option.desc}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {customBgPreview && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-teal-500/40 bg-teal-500/10 p-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <img
+                  src={customBgPreview}
+                  alt="Vista previa de fondo personalizado"
+                  className="w-12 h-8 rounded-lg object-cover shrink-0 border border-white/20"
+                />
+                <span className="text-[11px] font-bold truncate">Fondo propio (WebP)</span>
+              </div>
+              <button
+                type="button"
+                onClick={onRemoveCustomBg}
+                aria-label="Quitar fondo personalizado"
+                className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={onPreviewPdf}
+          disabled={isPreviewingPdf || isGeneratingPdf}
+          className={`inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-extrabold transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
+            isDark
+              ? 'border-slate-700 bg-slate-800/80 text-white hover:bg-slate-800'
+              : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Eye className="w-4 h-4 text-cyan-500" />
+          {isPreviewingPdf ? 'Cargando vista previa...' : 'Ver vista previa del PDF'}
+        </button>
         <button
           type="button"
           onClick={onDownloadPdf}
@@ -195,6 +381,33 @@ export const ProfileDraftReview: React.FC<ProfileDraftReviewProps> = ({
           {isPublishing ? 'Publicando...' : 'Publicar en Nexo'}
         </button>
       </div>
+
+      {pdfPreviewUrl && (
+        <div
+          className={`mt-6 rounded-2xl border overflow-hidden ${
+            isDark ? 'border-slate-700 bg-slate-950' : 'border-slate-200 bg-white'
+          }`}
+        >
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200/70 dark:border-slate-800">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+              Vista previa del PDF ({pdfTheme})
+            </span>
+            <button
+              type="button"
+              onClick={onClosePdfPreview}
+              aria-label="Cerrar vista previa del PDF"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold hover:bg-slate-500/10 cursor-pointer"
+            >
+              <X className="w-4 h-4" /> Cerrar
+            </button>
+          </div>
+          <iframe
+            src={pdfPreviewUrl}
+            title="Vista previa del CV en PDF"
+            className="w-full h-[540px] bg-slate-100 dark:bg-slate-900"
+          />
+        </div>
+      )}
 
       {(pdfStatus || publishStatus) && (
         <p

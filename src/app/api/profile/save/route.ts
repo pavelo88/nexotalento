@@ -2,23 +2,27 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import sharp from 'sharp';
 import { getFirebaseAdminFirestore } from '../../../../server/firebase-admin';
 import { checkRateLimit } from '../../../../server/api-helpers';
 import { RESERVED_PLATFORM_ROUTES } from '../../../../features/profiles/profileHost';
 
 export const runtime = 'nodejs';
 
-const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_THEME_BGS = new Set(['urban', 'corporate', 'editorial', 'nexo']);
+const ALLOWED_PDF_THEMES = new Set(['navy', 'emerald', 'charcoal', 'terracotta']);
 
-async function uploadPhotoToStorage(uid: string, slug: string, dataUrl: string): Promise<string | null> {
+async function uploadOptimizedWebpToStorage(
+  slug: string,
+  dataUrl: string,
+  kind: 'photo' | 'bg'
+): Promise<string | null> {
   const match = dataUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
   if (!match) return null;
-  const contentType = match[1].toLowerCase();
-  if (!ALLOWED_IMAGE_MIMES.has(contentType)) return null;
 
-  const buffer = Buffer.from(match[2], 'base64');
-  if (buffer.length > 5 * 1024 * 1024) return null;
+  const rawBuffer = Buffer.from(match[2], 'base64');
+  const maxBytes = kind === 'bg' ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+  if (rawBuffer.length > maxBytes) return null;
 
   const bucketName =
     process.env.FIREBASE_STORAGE_BUCKET ||
@@ -26,12 +30,24 @@ async function uploadPhotoToStorage(uid: string, slug: string, dataUrl: string):
     process.env.VITE_FIREBASE_STORAGE_BUCKET;
   if (!bucketName) return null;
 
-  const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
-  const filePath = `usuarios/${slug}/perfil/foto-${slug}.${ext}`;
+  const isBg = kind === 'bg';
+  const webpBuffer = await sharp(rawBuffer)
+    .rotate()
+    .resize(isBg ? 1920 : 512, isBg ? 1080 : 512, { fit: 'cover' })
+    .webp({ quality: isBg ? 78 : 82 })
+    .toBuffer();
+
+  const filePath = isBg
+    ? `usuarios/${slug}/perfil/fondo-${slug}.webp`
+    : `usuarios/${slug}/perfil/foto-${slug}.webp`;
+
   const bucket = getStorage().bucket(bucketName);
   const file = bucket.file(filePath);
-  await file.save(buffer, {
-    metadata: { contentType, cacheControl: 'public, max-age=31536000' },
+  await file.save(webpBuffer, {
+    metadata: {
+      contentType: 'image/webp',
+      cacheControl: 'public, max-age=31536000, immutable',
+    },
   });
   await file.makePublic().catch(() => {});
   return `https://storage.googleapis.com/${bucketName}/${filePath}`;
@@ -73,24 +89,30 @@ export async function POST(request: NextRequest) {
 
     let finalPhotoUrl: string | null | undefined = undefined;
     if (typeof body.photoUrl === 'string' && body.photoUrl.startsWith('data:image/')) {
-      const mimeMatch = body.photoUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,/i);
-      const mime = mimeMatch?.[1]?.toLowerCase() || '';
-      if (!ALLOWED_IMAGE_MIMES.has(mime)) {
-        return NextResponse.json(
-          { error: 'Formato de imagen no permitido. Usa JPG, PNG o WebP.' },
-          { status: 400 }
-        );
-      }
       try {
-        finalPhotoUrl = await uploadPhotoToStorage(String(uid), rawSlug, String(body.photoUrl));
+        finalPhotoUrl = await uploadOptimizedWebpToStorage(rawSlug, String(body.photoUrl), 'photo');
       } catch (storageErr) {
-        console.warn('[api/profile/save] Storage upload fallback:', storageErr);
+        console.warn('[api/profile/save] Photo storage upload fallback:', storageErr);
         finalPhotoUrl = String(body.photoUrl).length < 400_000 ? String(body.photoUrl) : null;
       }
     } else if (typeof body.photoUrl === 'string' && body.photoUrl.startsWith('http')) {
       finalPhotoUrl = body.photoUrl;
     } else if (body.photoUrl === null) {
       finalPhotoUrl = null;
+    }
+
+    let finalCustomBgUrl: string | null | undefined = undefined;
+    if (typeof body.customBgUrl === 'string' && body.customBgUrl.startsWith('data:image/')) {
+      try {
+        finalCustomBgUrl = await uploadOptimizedWebpToStorage(rawSlug, String(body.customBgUrl), 'bg');
+      } catch (storageErr) {
+        console.warn('[api/profile/save] Custom bg storage upload fallback:', storageErr);
+        finalCustomBgUrl = null;
+      }
+    } else if (typeof body.customBgUrl === 'string' && body.customBgUrl.startsWith('http')) {
+      finalCustomBgUrl = body.customBgUrl;
+    } else if (body.customBgUrl === null || body.customBgUrl === '') {
+      finalCustomBgUrl = null;
     }
 
     const profileData: Record<string, unknown> = {
@@ -103,9 +125,22 @@ export async function POST(request: NextRequest) {
     if (body.headline !== undefined) profileData.headline = String(body.headline || '').trim();
     if (body.summary !== undefined) profileData.summary = String(body.summary || '').trim();
     if (finalPhotoUrl !== undefined) profileData.photoUrl = finalPhotoUrl;
+    if (finalCustomBgUrl !== undefined) profileData.customBgUrl = finalCustomBgUrl;
     if (Array.isArray(body.specialties)) profileData.specialties = body.specialties.slice(0, 15);
     if (Array.isArray(body.experience)) profileData.experience = body.experience.slice(0, 10);
     if (Array.isArray(body.education)) profileData.education = body.education.slice(0, 10);
+    if (Array.isArray(body.references)) {
+      profileData.references = body.references
+        .slice(0, 10)
+        .filter((r: unknown) => Boolean(r && typeof r === 'object'))
+        .map((r: { name?: unknown; role?: unknown; organization?: unknown; contact?: unknown }) => ({
+          name: String(r.name || '').trim().slice(0, 120),
+          ...(r.role ? { role: String(r.role).trim().slice(0, 120) } : {}),
+          ...(r.organization ? { organization: String(r.organization).trim().slice(0, 120) } : {}),
+          ...(r.contact ? { contact: String(r.contact).trim().slice(0, 160) } : {}),
+        }))
+        .filter((r: { name: string }) => Boolean(r.name));
+    }
     if (body.published !== undefined || !existing.exists) {
       profileData.published = Boolean(body.published ?? true);
     }
@@ -132,6 +167,9 @@ export async function POST(request: NextRequest) {
     if (typeof body.themeBg === 'string' && ALLOWED_THEME_BGS.has(body.themeBg)) {
       profileData.themeBg = body.themeBg;
     }
+    if (typeof body.pdfTheme === 'string' && ALLOWED_PDF_THEMES.has(body.pdfTheme)) {
+      profileData.pdfTheme = body.pdfTheme;
+    }
 
     await db.collection('profiles').doc(rawSlug).set(profileData, { merge: true });
 
@@ -147,6 +185,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       slug: rawSlug,
       photoUrl: finalPhotoUrl ?? existing.data()?.photoUrl ?? null,
+      customBgUrl: finalCustomBgUrl !== undefined ? finalCustomBgUrl : (existing.data()?.customBgUrl ?? null),
     });
   } catch (error) {
     console.error('[api/profile/save] Error:', error);
