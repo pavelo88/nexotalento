@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from 'react';
-import { useTheme } from '../context/ThemeContext';
 import { 
   Users, 
   Briefcase, 
@@ -21,7 +20,6 @@ interface AreasEspecializacionProps {
 }
 
 export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = ({ onNavigate }) => {
-  const { theme } = useTheme();
   const carouselRef = useRef<HTMLDivElement>(null);
   const carouselPausedRef = useRef(false);
 
@@ -176,7 +174,7 @@ export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = 
   };
 
   return (
-    <section id="areas-especializacion" data-reveal className="reveal-on-scroll py-16 sm:py-24 relative overflow-hidden bg-gradient-to-br from-white via-cyan-50/45 to-blue-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-cyan-950/30">
+    <section id="areas-especializacion" data-reveal className="reveal-on-scroll py-16 sm:py-24 relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFC] to-cyan-50/45 text-[#0B1F3A]">
       
       {/* Background Glows */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-[#00A9A3]/10 via-cyan-500/10 to-blue-600/10 rounded-full blur-[140px] pointer-events-none -z-10" />
@@ -186,18 +184,16 @@ export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = 
         {/* Section Header with Carousel Controls */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
           <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wide uppercase border backdrop-blur-md bg-[#00A9A3]/10 border-[#00A9A3]/30 text-[#00A9A3]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wide uppercase border backdrop-blur-md bg-[#00A9A3]/10 border-[#00A9A3]/30 text-[#008C87]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Portafolio Oficial de Soluciones</span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08] text-balance font-heading">
-              Áreas de <span className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-[#00A9A3] to-blue-500">Especialización</span>
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08] text-balance font-heading text-[#0B1F3A]">
+              Áreas de <span className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-[#00A9A3] via-cyan-600 to-blue-600">Especialización</span>
             </h2>
 
-            <p className={`text-xs sm:text-base font-medium leading-relaxed ${
-              theme === 'dark' ? 'text-slate-300' : 'text-slate-700'
-            }`}>
+            <p className="text-xs sm:text-base font-medium leading-relaxed text-slate-600">
               Estructuramos nuestras prácticas en 6 divisiones estratégicas para atender tanto la atracción de perfiles clave como la optimización y transición del talento directivo.
             </p>
           </div>
@@ -207,14 +203,14 @@ export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = 
             <button
               onClick={() => scroll('left')}
               aria-label="Anterior área de especialización"
-              className="w-10 h-10 rounded-full border flex items-center justify-center transition-all bg-white/45 dark:bg-slate-900/55 border-white/70 dark:border-white/10 text-slate-800 dark:text-white hover:border-cyan-400 active:scale-95 shadow-lg backdrop-blur-xl cursor-pointer"
+              className="w-10 h-10 rounded-full border flex items-center justify-center transition-all bg-white border-slate-200 text-[#0B1F3A] hover:border-[#00A9A3] active:scale-95 shadow-md cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={() => scroll('right')}
               aria-label="Siguiente área de especialización"
-              className="w-10 h-10 rounded-full border flex items-center justify-center transition-all bg-cyan-400/75 dark:bg-cyan-500/65 border-white/70 dark:border-cyan-300/30 text-slate-950 font-black hover:opacity-90 active:scale-95 shadow-lg shadow-cyan-500/20 backdrop-blur-xl cursor-pointer"
+              className="w-10 h-10 rounded-full border border-white/60 flex items-center justify-center transition-all bg-gradient-to-r from-[#5EEAD4] via-[#38BDF8] to-[#818CF8] text-[#061224] font-black hover:brightness-105 active:scale-95 shadow-lg shadow-cyan-500/25 cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -238,14 +234,10 @@ export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = 
               <div
                 key={`${area.id}-${index}`}
                 onClick={() => handleConsult(area.title)}
-                className={`snap-start shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] group relative rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl flex flex-col justify-between cursor-pointer overflow-hidden ${
-                  theme === 'dark'
-                    ? 'bg-slate-900/55 border-white/10 hover:border-cyan-500/50 shadow-xl shadow-black/40 backdrop-blur-xl'
-                    : 'bg-white/55 border-white/70 hover:border-[#00A9A3]/60 shadow-lg hover:shadow-2xl backdrop-blur-xl'
-                }`}
+                className="snap-start shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] group relative rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer overflow-hidden bg-white border-slate-200/90 hover:border-[#00A9A3]/60 shadow-lg shadow-slate-900/5 hover:shadow-2xl"
               >
                 {/* Header Image with Floating Icon & Badge (Foto nítida sin degradado oscuro que tape los rostros) */}
-                <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-slate-100">
                   <img
                     src={area.image}
                     alt={area.title}
@@ -267,28 +259,24 @@ export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = 
                 {/* Card Body con Título y Subtítulo legibles (Fuera de la foto para no tapar los rostros) */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
-                    <h3 className="text-xl font-black font-heading text-slate-900 dark:text-white mb-1 transition-colors group-hover:text-cyan-500">
+                    <h3 className="text-xl font-black font-heading text-[#0B1F3A] mb-1 transition-colors group-hover:text-[#008C87]">
                       {area.title}
                     </h3>
-                    <p className="text-xs font-bold text-cyan-600 dark:text-cyan-400 mb-3">
+                    <p className="text-xs font-bold text-[#008C87] mb-3">
                       {area.subtitle}
                     </p>
-                    <p className={`text-xs leading-relaxed font-medium ${
-                      theme === 'dark' ? 'text-slate-300' : 'text-slate-700'
-                    }`}>
+                    <p className="text-xs leading-relaxed font-medium text-slate-600">
                       {area.description}
                     </p>
                   </div>
 
                   {/* Deliverables Box */}
-                  <div className={`p-3.5 rounded-2xl border ${
-                    theme === 'dark' ? 'bg-slate-950/80 border-slate-800' : 'bg-slate-50 border-slate-200'
-                  }`}>
+                  <div className="p-3.5 rounded-2xl border bg-slate-50 border-slate-200/90">
                     <ul className="space-y-1.5">
                       {area.deliverables.map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                          <span className={`font-medium ${theme === 'dark' ? 'text-slate-200' : 'text-slate-800'}`}>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <span className="font-medium text-slate-800">
                             {item}
                           </span>
                         </li>
@@ -297,13 +285,11 @@ export const AreasEspecializacionSection: React.FC<AreasEspecializacionProps> = 
                   </div>
 
                   {/* Footer CTA */}
-                  <div className={`pt-3 border-t flex items-center justify-between ${
-                    theme === 'dark' ? 'border-slate-800' : 'border-slate-100'
-                  }`}>
-                    <span className="text-[11px] font-black text-slate-400 group-hover:text-cyan-400 transition-colors">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[11px] font-black text-slate-500 group-hover:text-[#008C87] transition-colors">
                       Consultar con Headhunter
                     </span>
-                    <div className="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center group-hover:bg-[#00A9A3] group-hover:text-slate-950 transition-all duration-200">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-r from-[#5EEAD4] via-[#38BDF8] to-[#818CF8] text-[#061224] flex items-center justify-center group-hover:brightness-105 transition-all duration-200 shadow-sm">
                       <ArrowRight className="w-4 h-4" />
                     </div>
                   </div>

@@ -51,7 +51,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
           <div className="max-w-xl">
             <SectionReveal delay={0}>
               <div className="inline-flex items-center gap-2 rounded-full border border-[#14C6BD]/30 bg-[#0B253A]/85 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#7CE8E1]">
-                <span className="h-2 w-2 rounded-full bg-[#E06A43]" />
+                <span className="h-2 w-2 rounded-full bg-[#14C6BD]" />
                 <span>Executive Search · Atención Personalizada · España y LATAM</span>
               </div>
             </SectionReveal>
@@ -77,7 +77,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => navigateTo('/contacto', 'hero_seek_talent_click')}
-                    className="group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#E06A43] to-[#D95D39] px-6 text-sm font-semibold text-white shadow-lg shadow-[#D95D39]/25 transition-all hover:brightness-110 active:scale-95 sm:w-auto cursor-pointer"
+                    className="group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#5EEAD4] via-[#38BDF8] to-[#818CF8] px-6 text-sm font-bold text-[#061224] shadow-lg shadow-cyan-400/25 transition-all hover:brightness-110 active:scale-95 sm:w-auto cursor-pointer"
                   >
                     <MetallicSweep />
                     <span className="relative z-10">Encontrar talento ejecutivo</span>
@@ -107,7 +107,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
                   Garantía de 3 a 6 meses
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#E06A43]" />
+                  <Check className="h-3.5 w-3.5 text-[#14C6BD]" />
                   Evaluación presencial
                 </span>
               </div>

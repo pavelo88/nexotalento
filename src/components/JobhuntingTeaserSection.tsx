@@ -18,16 +18,16 @@ export const JobhuntingTeaserSection: React.FC<JobhuntingTeaserSectionProps> = (
     <section className="py-12 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal>
-          <SpotlightCard className="rounded-[2rem] border border-zinc-200/80 bg-white p-7 shadow-[0_12px_40px_-24px_rgba(10,10,12,0.12)] dark:border-[#94C5DC]/15 dark:bg-[#0B1C34] sm:p-12 lg:p-14">
+          <SpotlightCard className="rounded-[2rem] border border-[#94C5DC]/20 bg-gradient-to-br from-[#061224] via-[#0B1F3A] to-[#061224] p-7 text-white shadow-2xl sm:p-12 lg:p-14">
             <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="space-y-5 lg:col-span-7">
-                <p className="nexo-section-kicker">Para profesionales · Impulso laboral</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7CE8E1]">Para profesionales · Impulso laboral</p>
 
-                <h2 className="font-heading text-3xl font-semibold leading-[1.1] tracking-tight text-[#0B1F3A] dark:text-white sm:text-4xl lg:text-5xl">
+                <h2 className="font-heading text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-5xl">
                   ¿Las entrevistas aún no se convierten en ofertas?
                 </h2>
 
-                <p className="max-w-xl text-sm leading-7 text-zinc-600 dark:text-zinc-400 sm:text-base">
+                <p className="max-w-xl text-sm leading-7 text-[#B9CADB] sm:text-base">
                   Acompañamiento directo con psicólogos de RR. HH. y headhunters senior para redefinir tu posicionamiento, perfil digital y estrategia de búsqueda en España y Latinoamérica.
                 </p>
 
@@ -39,12 +39,12 @@ export const JobhuntingTeaserSection: React.FC<JobhuntingTeaserSectionProps> = (
                   ].map((stat) => (
                     <div
                       key={stat.label}
-                      className="rounded-2xl border border-zinc-200/80 bg-[#F8FAFA] p-3.5 dark:border-white/[0.06] dark:bg-[#061224]"
+                      className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5"
                     >
-                      <p className="font-heading text-lg font-semibold text-[#0B1F3A] dark:text-white sm:text-xl">
+                      <p className="font-heading text-lg font-semibold text-white sm:text-xl">
                         {stat.value}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-0.5 text-[11px] text-[#9BB0C7]">
                         {stat.label}
                       </p>
                     </div>
@@ -56,7 +56,7 @@ export const JobhuntingTeaserSection: React.FC<JobhuntingTeaserSectionProps> = (
                     <button
                       type="button"
                       onClick={() => onNavigate('/jobhunting')}
-                      className="group relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-[#008C7E] px-6 text-sm font-semibold text-white transition-all hover:bg-[#007569] active:scale-95 dark:bg-white dark:text-[#0B1F3A] dark:hover:bg-zinc-200 cursor-pointer"
+                      className="group relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#5EEAD4] via-[#38BDF8] to-[#818CF8] px-6 text-sm font-bold text-[#061224] shadow-lg shadow-cyan-400/20 transition-all hover:brightness-110 active:scale-95 cursor-pointer"
                     >
                       <MetallicSweep />
                       <span className="relative z-10">Conocer Impulso laboral</span>
