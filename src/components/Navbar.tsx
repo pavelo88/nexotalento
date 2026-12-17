@@ -76,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
     !isScrolled &&
     !mobileMenuOpen &&
     activeDropdown === null &&
-    (currentPath === '/servicios' || currentPath === '/seleccion-de-personal');
+    (currentPath === '/' || currentPath === '/servicios' || currentPath === '/seleccion-de-personal');
   const useLightText = dark || onDarkHeroTop;
 
   const navLinkClass = (isActive: boolean) =>

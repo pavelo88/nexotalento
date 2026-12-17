@@ -41,40 +41,43 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
   return (
     <section
       id="inicio"
-      className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F4] via-[#F7F5F0] to-[#F4F7F9] pb-16 pt-28 text-[#0B1F3A] transition-colors duration-200 dark:bg-gradient-to-b dark:from-[#08172B] dark:via-[#061224] dark:to-[#061224] dark:text-[#F1F6FA] sm:pb-24 sm:pt-32"
+      className="relative overflow-hidden bg-gradient-to-br from-[#061224] via-[#091B33] to-[#061224] pb-12 pt-24 text-white sm:pb-14 sm:pt-28"
     >
-      <HeroAmbientBackground variant="editorial" />
+      <HeroAmbientBackground variant="navy" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
-          {/* Columna Izquierda: Editorial de Lujo */}
+        <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
+          {/* Columna Izquierda: Editorial de Lujo Compacto */}
           <div className="max-w-xl">
             <SectionReveal delay={0}>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#009E97]/25 bg-[#E7F4F2]/90 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#007A74] shadow-xs dark:border-[#14C6BD]/30 dark:bg-[#0B253A]/85 dark:text-[#7CE8E1]">
-                <span className="h-2 w-2 rounded-full bg-[#009E97] dark:bg-[#14C6BD]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#14C6BD]/30 bg-[#0B253A]/85 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#7CE8E1]">
+                <span className="h-2 w-2 rounded-full bg-[#E06A43]" />
                 <span>Executive Search · Atención Personalizada · España y LATAM</span>
               </div>
             </SectionReveal>
 
-            <h1 className="mt-6 font-serif text-4xl font-bold leading-[1.06] tracking-[-0.025em] text-[#0B1F3A] dark:text-[#F7F4EE] sm:text-5xl lg:text-[3.75rem]">
+            <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.06] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.25rem]">
               <TextReveal variant="directional-word" delay={0}>
-                Conectamos el liderazgo que transforma tu empresa.
+                Conectamos el liderazgo que transforma
+              </TextReveal>{' '}
+              <TextReveal variant="directional-word" delay={0.08} className="text-[#7CE8E1]">
+                tu empresa.
               </TextReveal>
             </h1>
 
             <SectionReveal delay={0.06}>
-              <p className="mt-6 max-w-lg text-base leading-7 text-[#3B4C63] dark:text-[#B9CADB] sm:text-[1.05rem]">
-                Executive Search de alta precisión. Un consultor senior especializado evalúa a cada candidato en persona y te entrega una terna de directivos validada en 18 días, con garantía de hasta 6 meses.
+              <p className="mt-4 max-w-lg text-sm leading-6 text-[#B9CADB] sm:text-base">
+                Un consultor senior evalúa a cada candidato en persona y te entrega una terna directiva validada en 18 días, con garantía de hasta 6 meses.
               </p>
             </SectionReveal>
 
             <SectionReveal delay={0.1}>
-              <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <MagneticButton>
                   <button
                     type="button"
                     onClick={() => navigateTo('/contacto', 'hero_seek_talent_click')}
-                    className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-[#007A74] px-6 text-sm font-semibold text-white shadow-lg shadow-[#007A74]/20 transition-all hover:bg-[#006661] active:scale-95 dark:bg-[#14C6BD] dark:text-[#061224] dark:shadow-none dark:hover:bg-[#2AD4CB] sm:w-auto cursor-pointer"
+                    className="group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#E06A43] to-[#D95D39] px-6 text-sm font-semibold text-white shadow-lg shadow-[#D95D39]/25 transition-all hover:brightness-110 active:scale-95 sm:w-auto cursor-pointer"
                   >
                     <MetallicSweep />
                     <span className="relative z-10">Encontrar talento ejecutivo</span>
@@ -85,36 +88,36 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => navigateTo('/seleccion-de-personal', 'hero_methodology_click')}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#0B1F3A]/15 bg-white/90 px-6 text-sm font-semibold text-[#0B1F3A] shadow-xs transition-all hover:border-[#0B1F3A]/30 hover:bg-white active:scale-95 dark:border-white/15 dark:bg-white/5 dark:text-[#F1F6FA] dark:hover:bg-white/10 cursor-pointer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/8 px-5 text-sm font-semibold text-white transition-all hover:bg-white/15 active:scale-95 cursor-pointer"
                 >
-                  <PlayCircle className="h-4 w-4 text-[#007A74] dark:text-[#14C6BD]" />
+                  <PlayCircle className="h-4 w-4 text-[#7CE8E1]" />
                   <span>Conocer metodología</span>
                 </button>
               </div>
             </SectionReveal>
 
             <SectionReveal delay={0.14}>
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-[#47586E] dark:text-[#9BB0C7]">
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#9BB0C7]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#009E97] dark:text-[#14C6BD]" />
+                  <Check className="h-3.5 w-3.5 text-[#14C6BD]" />
                   Terna validada en 18 días
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#009E97] dark:text-[#14C6BD]" />
+                  <Check className="h-3.5 w-3.5 text-[#14C6BD]" />
                   Garantía de 3 a 6 meses
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#009E97] dark:text-[#14C6BD]" />
-                  Evaluación presencial y rigurosa
+                  <Check className="h-3.5 w-3.5 text-[#E06A43]" />
+                  Evaluación presencial
                 </span>
               </div>
             </SectionReveal>
           </div>
 
-          {/* Columna Derecha: Fotografía Editorial + Tarjetas Flotantes Glass */}
+          {/* Columna Derecha: Fotografía Editorial 20% más compacta + Tarjetas Flotantes Glass */}
           <SectionReveal delay={0.05} className="relative lg:pl-6">
-            <div className="relative overflow-hidden rounded-[2rem] border border-[#0B1F3A]/10 bg-[#0B1F3A] shadow-2xl shadow-[#0B1F3A]/15 dark:border-white/10 dark:shadow-black/60">
-              <ParallaxMediaFrame className="h-[24rem] w-full sm:h-[29rem]">
+            <div className="relative mx-auto max-w-md overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0B1F3A] shadow-2xl shadow-black/50 lg:max-w-none">
+              <ParallaxMediaFrame className="h-[19rem] w-full sm:h-[22rem]">
                 <img
                   src="/areas/executive-search.webp"
                   alt="Mesa directiva y consultor senior de Nexo Talento en evaluación presencial"
