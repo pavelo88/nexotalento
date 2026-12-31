@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
 import { Logo } from './Logo';
 import { PageRoute } from '../types';
-import { auth } from '../lib/firebase';
 import { useTheme } from '../context/ThemeContext';
 import {
   ArrowRight,
-  Bot,
   Briefcase,
   ChevronDown,
   Menu,
@@ -33,17 +30,35 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [authUser, setAuthUser] = useState<{ email: string | null; name: string | null } | null>(() =>
-    auth.currentUser ? { email: auth.currentUser.email, name: auth.currentUser.displayName } : null
-  );
+  const [authUser, setAuthUser] = useState<{ email: string | null; name: string | null } | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
   const dark = theme === 'dark';
 
+  // Cargar Firebase Auth en segundo plano después del primer render para NO bloquear LCP/TBT
   useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      setAuthUser(user ? { email: user.email, name: user.displayName } : null);
-    });
+    let unsub: (() => void) | undefined;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+          import('firebase/auth'),
+          import('../lib/firebase'),
+        ]);
+        if (cancelled) return;
+        unsub = onAuthStateChanged(auth, (user) => {
+          setAuthUser(user ? { email: user.email, name: user.displayName } : null);
+        });
+      } catch {
+        // Sin auth activa en entorno público
+      }
+    }, 1500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      unsub?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -233,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           {/* Right Cluster */}
           <div className="flex items-center gap-2">
             {authUser ? (
-              <div className="relative">
+              <div className="relative hidden lg:block">
                 <button
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === 'account' ? null : 'account'))}
@@ -279,7 +294,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                       type="button"
                       onClick={async () => {
                         setActiveDropdown(null);
-                        const { signOut } = await import('firebase/auth');
+                        const [{ signOut }, { auth }] = await Promise.all([
+                          import('firebase/auth'),
+                          import('../lib/firebase'),
+                        ]);
                         await signOut(auth);
                         handleLinkClick('/');
                       }}
@@ -294,16 +312,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
               </div>
             ) : (
               <>
-                <a
-                  href="/crear-perfil?modo=ingresar"
-                  className={`hidden sm:inline-flex h-9 items-center rounded-full border px-4 text-xs font-semibold transition-all active:scale-95 ${
-                    useLightText
-                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
-                      : 'border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-zinc-50'
-                  }`}
-                >
-                  Iniciar sesión
-                </a>
+            <a
+              href="/crear-perfil?modo=ingresar"
+              className={`hidden h-9 items-center rounded-full border px-4 text-xs font-semibold transition-all active:scale-95 lg:inline-flex ${
+                useLightText
+                  ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                  : 'border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-zinc-50'
+              }`}
+            >
+              Iniciar sesión
+            </a>
 
                 <button
                   type="button"
@@ -385,14 +403,27 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           </div>
 
           <div className="mt-3 flex gap-2">
-            <a
-              href="/nombre_recluta"
-              className={`flex-1 rounded-xl border py-2.5 text-center text-xs font-semibold ${
-                dark ? 'border-white/[0.1] bg-[#0B1C34] text-emerald-400' : 'border-zinc-200 bg-white text-emerald-700'
-              }`}
-            >
-              Ver /nombre_recluta
-            </a>
+            {authUser ? (
+              <button
+                type="button"
+                onClick={() => handleLinkClick('/perfil')}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold cursor-pointer ${
+                  dark ? 'border-white/[0.1] bg-[#0B1C34] text-cyan-300' : 'border-zinc-200 bg-white text-[#0B1F3A]'
+                }`}
+              >
+                <UserRound className="h-3.5 w-3.5" />
+                Mi cuenta
+              </button>
+            ) : (
+              <a
+                href="/crear-perfil?modo=ingresar"
+                className={`flex-1 rounded-xl border py-2.5 text-center text-xs font-semibold ${
+                  dark ? 'border-white/[0.1] bg-[#0B1C34] text-cyan-300' : 'border-zinc-200 bg-white text-[#0B1F3A]'
+                }`}
+              >
+                Iniciar sesión
+              </a>
+            )}
             <a
               href="https://wa.me/34614143763"
               target="_blank"

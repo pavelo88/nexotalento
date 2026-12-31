@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ThemeProvider } from '../context/ThemeContext';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { NexoFloatingMenu } from './NexoFloatingMenu';
+import { MobileActionBar } from './navigation/MobileActionBar';
 import { AnalyticsConsent } from './analytics/AnalyticsConsent';
 import { COMPANY_CONFIG } from '../config/company';
 import { PageRoute } from '../types';
@@ -34,7 +36,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const router = useRouter();
   const [cvModalOpen, setCvModalOpen] = useState(false);
 
-  const isPublicPortfolio = pathname !== '/' && !KNOWN_ROUTES.has(pathname) && !pathname.startsWith('/admin');
+  const isPublicPortfolio =
+    pathname !== '/' && !KNOWN_ROUTES.has(pathname) && !pathname.startsWith('/admin');
   const isAdmin = pathname.startsWith('/admin');
   const currentPath = (KNOWN_ROUTES.has(pathname) ? pathname : '/') as PageRoute;
 
@@ -64,7 +67,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         />
       )}
 
-      <main>{children}</main>
+      <main className={!isAdmin && !isPublicPortfolio ? 'pb-20 md:pb-0' : undefined}>
+        {children}
+      </main>
 
       {!isPublicPortfolio && !isAdmin && (
         <Footer
@@ -73,6 +78,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           onOpenCVAnalyzer={() => setCvModalOpen(true)}
         />
       )}
+
+      {/* Botón flotante WhatsApp (Desktop) */}
+      {!isPublicPortfolio && !isAdmin && (
+        <NexoFloatingMenu onNavigateToContact={() => handleNavigate('/contacto')} />
+      )}
+
+      {/* Barra inferior estilo app móvil (Solo < md) */}
+      {!isPublicPortfolio && !isAdmin && (
+        <MobileActionBar currentPath={currentPath} onNavigate={handleNavigate} />
+      )}
+
       {!isAdmin && <AnalyticsConsent />}
       {cvModalOpen && <span className="sr-only" />}
     </ThemeProvider>
